@@ -236,31 +236,35 @@ public class BaseTranslationManager
         // Look for translations in the config - maybe, one is present there.
         // The candidate references are read out of the map first, and the file access happens afterwards:
         // holding a lock across disk and resource I/O would serialize the loading of unrelated cultures.
-        string? cultureRef = null;
-        string? languageRef = null;
+        List<string>? cultureRefs = null;
         string? otherRef = null;
 
         lock (config.Translations)
         {
             if (!tryLoadDefault && cultureNamePresent)
             {
+                // The full name of the culture first, then the shorter prefixes of the name down to the language (e.g., "zh-Hans-CN", "zh-Hans", "zh").
+                // The names are derived from the name of the culture and not from its data, which is absent in the invariant globalization mode.
                 // The map compares its keys case-insensitively, so the names are used as-is.
-                config.Translations.TryGetValue(culture.Name, out cultureRef);
-                config.Translations.TryGetValue(culture.TwoLetterISOLanguageName, out languageRef);
+                foreach (string name in LanguageTags.GetFallbackNames(culture))
+                {
+                    if (config.Translations.TryGetValue(name, out string? reference) && !string.IsNullOrEmpty(reference))
+                        (cultureRefs ??= []).Add(reference);
+                }
             }
 
             config.Translations.TryGetValue(TranslationConfiguration.KEY_TRANSLATION_OTHER, out otherRef);
         }
 
-        if (string.IsNullOrEmpty(translationContent) && !string.IsNullOrEmpty(cultureRef))
+        if (cultureRefs is not null)
         {
-            translationContent = InternalLoadFileContent(config.Assembly, cultureRef!, config.DirectoryHint, ref usedFileName);
-        }
+            foreach (string cultureRef in cultureRefs)
+            {
+                if (!string.IsNullOrEmpty(translationContent))
+                    break;
 
-        // Try the language name
-        if (string.IsNullOrEmpty(translationContent) && !string.IsNullOrEmpty(languageRef))
-        {
-            translationContent = InternalLoadFileContent(config.Assembly, languageRef!, config.DirectoryHint, ref usedFileName);
+                translationContent = InternalLoadFileContent(config.Assembly, cultureRef, config.DirectoryHint, ref usedFileName);
+            }
         }
 
         // See maybe the default value is defined
@@ -430,15 +434,14 @@ public class BaseTranslationManager
 
             if (!tryLoadDefault && cultureNamePresent)
             {
-                // Try the full culture name first
-                filename = string.Concat(fileBase, parser.GetLocaleSeparatorChar(), culture.Name, fileExtension);
-                translationContent = InternalLoadFileContent(config.Assembly, filename, config.DirectoryHint, ref usedFileName);
-
-                // If not loaded, try just the language name
-                if (string.IsNullOrEmpty(translationContent))
+                // Try the full culture name first, then the shorter prefixes of the name down to the language (e.g., "zh-Hans-CN", "zh-Hans", "zh").
+                // The names are derived from the name of the culture and not from its data, which is absent in the invariant globalization mode.
+                foreach (string name in LanguageTags.GetFallbackNames(culture))
                 {
-                    filename = string.Concat(fileBase, parser.GetLocaleSeparatorChar(), culture.TwoLetterISOLanguageName, fileExtension);
+                    filename = string.Concat(fileBase, parser.GetLocaleSeparatorChar(), name, fileExtension);
                     translationContent = InternalLoadFileContent(config.Assembly, filename, config.DirectoryHint, ref usedFileName);
+                    if (!string.IsNullOrEmpty(translationContent))
+                        break;
                 }
             }
 

@@ -1,0 +1,7 @@
+{
+    "@@locale": "de",
+    "Kmip_HandshakeFailed": "KMIP-TLS-Handshake von {Remote} fehlgeschlagen: {Reason}",
+    "ServiceStarted": "Der Dienst wurde gestartet",
+    "RequestTook": "Anfrage {Id} dauerte {Elapsed:0.00} ms [{Severity,-7}]",
+    "Positional": "Positionell {1} und {0}"
+}

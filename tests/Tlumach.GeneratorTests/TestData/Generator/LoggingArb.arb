@@ -1,0 +1,29 @@
+{
+    "@@locale": "en",
+    "ObjectsRemoved": "{count, plural, =0{No objects} one{# object} other{# objects}} removed by {user} '{literal}'",
+    "@ObjectsRemoved": {
+        "x-log-level": "Information",
+        "x-log-event-id": 20,
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "user": {
+                "type": "String"
+            }
+        }
+    },
+    "FilesOf": "{count, plural, one{# file of {owner}} other{# files of {owner}}}",
+    "@FilesOf": {
+        "x-log-level": "Debug",
+        "x-log-event-id": 21,
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "owner": {
+                "type": "String"
+            }
+        }
+    }
+}

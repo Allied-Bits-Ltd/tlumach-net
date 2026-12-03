@@ -1,0 +1,6 @@
+{
+    "defaultFile": "LoggingStrings.arb",
+    "generatedNamespace": "GenDriver.Tests",
+    "generatedClass": "LoggingStrings",
+    "textProcessingMode": "DotNet"
+}

@@ -147,12 +147,18 @@ namespace Tlumach.Base
             lines.TryGetValue(TranslationConfiguration.KEY_STRING_ACCESSORS_CULTURE, out valueTuple);
             string? stringAccessorsCulture = valueTuple?.unescaped?.Trim();
 
+            lines.TryGetValue(TranslationConfiguration.KEY_CREATE_LOGGER_METHODS, out valueTuple);
+            string? createLoggerMethodsStr = valueTuple?.unescaped?.Trim();
+
+            lines.TryGetValue(TranslationConfiguration.KEY_LOGGER_METHODS_CLASS, out valueTuple);
+            string? loggerMethodsClass = valueTuple?.unescaped?.Trim();
+
             lines.TryGetValue(TranslationConfiguration.KEY_TEXT_PROCESSING_MODE, out valueTuple);
             string? textProcessingModeStr = valueTuple?.unescaped?.Trim();
 
             TextFormat textProcessingMode = DecodeTextProcessingMode(textProcessingModeStr) ?? GetTextProcessingMode();
 
-            TranslationConfiguration result = new TranslationConfiguration(assembly, defaultFile ?? string.Empty, generatedNamespace, generatedClassName, defaultLocale, textProcessingMode, "true".Equals(delayedUnitCreationStr, StringComparison.OrdinalIgnoreCase), "true".Equals(onlyDeclareKeysStr, StringComparison.OrdinalIgnoreCase), "true".Equals(createFilledMethodsStr, StringComparison.OrdinalIgnoreCase), "true".Equals(createStringAccessorsStr, StringComparison.OrdinalIgnoreCase), stringAccessorsClass, stringAccessorsCulture);
+            TranslationConfiguration result = new TranslationConfiguration(assembly, defaultFile ?? string.Empty, generatedNamespace, generatedClassName, defaultLocale, textProcessingMode, "true".Equals(delayedUnitCreationStr, StringComparison.OrdinalIgnoreCase), "true".Equals(onlyDeclareKeysStr, StringComparison.OrdinalIgnoreCase), "true".Equals(createFilledMethodsStr, StringComparison.OrdinalIgnoreCase), "true".Equals(createStringAccessorsStr, StringComparison.OrdinalIgnoreCase), stringAccessorsClass, stringAccessorsCulture, "true".Equals(createLoggerMethodsStr, StringComparison.OrdinalIgnoreCase), loggerMethodsClass);
 
             if (string.IsNullOrEmpty(defaultFile))
                 return result;

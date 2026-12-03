@@ -64,6 +64,17 @@ $PackagesFolder = Join-Path $WorkDirectory '.packages'
 
 $IsWindowsHost = [System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([System.Runtime.InteropServices.OSPlatform]::Windows)
 
+# A logger that keeps the formatted text of the last message, for the LoggerMethods case
+$CapturingLoggerSource = @'
+public sealed class CapturingLogger : Microsoft.Extensions.Logging.ILogger
+{
+    public string Text = "";
+    public System.IDisposable BeginScope<TState>(TState state) { return null; }
+    public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) { return true; }
+    public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId, TState state, System.Exception exception, System.Func<TState, System.Exception, string> formatter) { Text = formatter(state, exception); }
+}
+'@
+
 # The cases. Packages: 'Id' (the version under test) or 'Id@version'. Kind: Exe (built and run), Library (built), Restore (restored), Legacy (a .NET Framework
 # project in the old format, built by the MSBuild of Visual Studio and run). Expect: an error code that the build must report instead of succeeding.
 $Cases = @(
@@ -74,6 +85,9 @@ $Cases = @(
     @{ Name = 'Core.Sdk9'; Packages = @('AlliedBits.Tlumach'); Tfm = 'net9.0'; Type = 'Tlumach.TranslationManager'; SdkVersion = '9.0' }
     @{ Name = 'Core.Net48.CSharp73'; Packages = @('AlliedBits.Tlumach'); Tfm = 'net48'; Type = 'Tlumach.TranslationManager'; WindowsOnly = $true }
     @{ Name = 'Core.Legacy.Net472'; Packages = @('AlliedBits.Tlumach.WinForms'); Kind = 'Legacy'; Type = 'Tlumach.WinForms.TranslationProvider'; WindowsOnly = $true }
+    # The logger methods of the generator (createLoggerMethods): the project references Microsoft.Extensions.Logging.Abstractions itself, the core package does not depend on it
+    @{ Name = 'LoggerMethods'; Packages = @('AlliedBits.Tlumach', 'Microsoft.Extensions.Logging.Abstractions@8.0.0'); Tfm = 'net10.0'; Type = 'Consumer.Tr.StringsLogger'; Arb = $true; Properties = '<TlumachGeneratorCreateLoggerMethods>true</TlumachGeneratorCreateLoggerMethods>'; Items = '<CompilerVisibleProperty Include="TlumachGeneratorCreateLoggerMethods" />'; Code = 'var logger = new CapturingLogger(); Consumer.Tr.StringsLogger.Started(logger, 8080); System.Console.WriteLine("LOG: " + logger.Text); if (logger.Text != "Started on port 8080") return 2;'; ExtraSource = $CapturingLoggerSource }
+    @{ Name = 'LoggerMethods.NetStandard20.CSharp73'; Packages = @('AlliedBits.Tlumach', 'Microsoft.Extensions.Logging.Abstractions@8.0.0'); Tfm = 'netstandard2.0'; Kind = 'Library'; Type = 'Consumer.Tr.StringsLogger'; Arb = $true; Properties = '<TlumachGeneratorCreateLoggerMethods>true</TlumachGeneratorCreateLoggerMethods>'; Items = '<CompilerVisibleProperty Include="TlumachGeneratorCreateLoggerMethods" />' }
     @{ Name = 'Extensions.Localization'; Packages = @('AlliedBits.Tlumach.Extensions.Localization'); Tfm = 'net10.0'; Type = 'Tlumach.Extensions.Localization.TlumachStringLocalizer' }
     @{ Name = 'Web'; Packages = @('AlliedBits.Tlumach.Web'); Tfm = 'net10.0'; Type = 'Tlumach.Web.TlumachCultureOptions' }
     @{ Name = 'Blazor'; Packages = @('AlliedBits.Tlumach.Blazor'); Tfm = 'net10.0'; Type = 'Tlumach.Blazor.TlumachCultureState'; Sdk = 'Microsoft.NET.Sdk.Razor' }
@@ -155,9 +169,21 @@ function Get-PackageReferences($case) {
     }
 }
 
+function Get-TranslationFile($case) {
+    if ($case.ContainsKey('Arb') -and $case.Arb) { 'strings.arb' } else { 'strings.json' }
+}
+
 function Write-Sources([string] $directory, $case, [string] $kind) {
-    "defaultFile=strings.json`ngeneratedNamespace=Consumer.Tr`ngeneratedClass=Strings`n" | Set-Content -LiteralPath (Join-Path $directory 'strings.cfg') -Encoding utf8 -NoNewline
-    '{ "Hello": "Hello" }' | Set-Content -LiteralPath (Join-Path $directory 'strings.json') -Encoding utf8
+    if ($case.ContainsKey('Arb') -and $case.Arb) {
+        # An ARB file with the logging metadata of the generator
+        "defaultFile=strings.arb`ngeneratedNamespace=Consumer.Tr`ngeneratedClass=Strings`ntextProcessingMode=DotNet`n" | Set-Content -LiteralPath (Join-Path $directory 'strings.cfg') -Encoding utf8 -NoNewline
+        '{ "Hello": "Hello", "Started": "Started on port {Port}", "@Started": { "x-log-level": "Information", "x-log-event-id": 1, "placeholders": { "Port": { "type": "int" } } } }' | Set-Content -LiteralPath (Join-Path $directory 'strings.arb') -Encoding utf8
+    }
+    else {
+        "defaultFile=strings.json`ngeneratedNamespace=Consumer.Tr`ngeneratedClass=Strings`n" | Set-Content -LiteralPath (Join-Path $directory 'strings.cfg') -Encoding utf8 -NoNewline
+        '{ "Hello": "Hello" }' | Set-Content -LiteralPath (Join-Path $directory 'strings.json') -Encoding utf8
+    }
+    if ($case.ContainsKey('ExtraSource')) { $case.ExtraSource | Set-Content -LiteralPath (Join-Path $directory 'Extra.cs') -Encoding utf8 }
     $code = if ($case.ContainsKey('Code')) { $case.Code } else { '' }
     # C# 7.3 syntax only: some of the projects use that language version
     if ($kind -eq 'Library') {
@@ -193,12 +219,15 @@ function Write-SdkProject([string] $directory, [string] $name, $case, [string] $
     $sdk = if ($case.ContainsKey('Sdk')) { $case.Sdk } else { 'Microsoft.NET.Sdk' }
     $outputType = if ($kind -eq 'Exe') { '<OutputType>Exe</OutputType>' } else { '' }
     $properties = if ($case.ContainsKey('Properties')) { $case.Properties } else { '' }
-    $items = if ($kind -eq 'Restore') { '' } else { @'
+    $extraItems = if ($case.ContainsKey('Items')) { $case.Items } else { '' }
+    $translationFile = Get-TranslationFile $case
+    $items = if ($kind -eq 'Restore') { '' } else { @"
   <ItemGroup>
     <AdditionalFiles Include="strings.cfg" />
-    <EmbeddedResource Include="strings.json" />
+    <EmbeddedResource Include="$translationFile" />
+    $extraItems
   </ItemGroup>
-'@ }
+"@ }
     @"
 <Project Sdk="$sdk">
   <PropertyGroup>

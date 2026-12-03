@@ -59,12 +59,18 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tlumach.Extension.Runner", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tlumach.ExtensionTests", "Tlumach.ExtensionTests\Tlumach.ExtensionTests.csproj", "{47435E2C-2392-4FEB-9A01-CC1A1E6F4FC4}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tlumach.InvariantTests", "Tlumach.InvariantTests\Tlumach.InvariantTests.csproj", "{70D57D46-85BD-4FD2-AD31-EA30ED08E2B7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{70D57D46-85BD-4FD2-AD31-EA30ED08E2B7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70D57D46-85BD-4FD2-AD31-EA30ED08E2B7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70D57D46-85BD-4FD2-AD31-EA30ED08E2B7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70D57D46-85BD-4FD2-AD31-EA30ED08E2B7}.Release|Any CPU.Build.0 = Release|Any CPU
 		{C23F5B00-B433-413A-A8B1-5E04218CE810}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{C23F5B00-B433-413A-A8B1-5E04218CE810}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C23F5B00-B433-413A-A8B1-5E04218CE810}.Release|Any CPU.ActiveCfg = Release|Any CPU

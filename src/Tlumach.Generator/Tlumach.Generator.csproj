@@ -42,6 +42,7 @@
     <ItemGroup>
       <Compile Include="..\Tlumach.Base\ArbParser.cs" Link="ArbParser.cs" />
       <Compile Include="..\Tlumach.Base\BaseGenerator.cs" Link="BaseGenerator.cs" />
+      <Compile Include="..\Tlumach.Base\BaseGenerator.Logging.cs" Link="BaseGenerator.Logging.cs" />
       <Compile Include="..\Tlumach.Base\BaseJsonParser.cs" Link="BaseJsonParser.cs" />
       <Compile Include="..\Tlumach.Base\BaseKeyValueParser.cs" Link="BaseKeyValueParser.cs" />
       <Compile Include="..\Tlumach.Base\BaseParser.cs" Link="BaseParser.cs" />
@@ -57,7 +58,9 @@
       <Compile Include="..\Tlumach.Base\IniParser.cs" Link="IniParser.cs" />
       <Compile Include="..\Tlumach.Base\JsonParser.cs" Link="JsonParser.cs" />
       <Compile Include="..\Tlumach.Base\KeyIndex.cs" Link="KeyIndex.cs" />
+      <Compile Include="..\Tlumach.Base\LanguageTags.cs" Link="LanguageTags.cs" />
       <Compile Include="..\Tlumach.Base\Placeholder.cs" Link="Placeholder.cs" />
+      <Compile Include="..\Tlumach.Base\PluralRules.cs" Link="PluralRules.cs" />
       <Compile Include="..\Tlumach.Base\ResxParser.cs" Link="ResxParser.cs" />
       <Compile Include="..\Tlumach.Base\StringCatParser.cs" Link="StringCatParser.cs" />
       <Compile Include="..\Tlumach.Base\TextFormat.cs" Link="TextFormat.cs" />

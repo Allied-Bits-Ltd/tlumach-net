@@ -89,10 +89,12 @@ namespace Tlumach.Base
                 string? createStringAccessorsStr = doc.Root.Element(TranslationConfiguration.KEY_CREATE_STRING_ACCESSORS)?.Value.Trim();
                 string? stringAccessorsClass = doc.Root.Element(TranslationConfiguration.KEY_STRING_ACCESSORS_CLASS)?.Value.Trim();
                 string? stringAccessorsCulture = doc.Root.Element(TranslationConfiguration.KEY_STRING_ACCESSORS_CULTURE)?.Value.Trim();
+                string? createLoggerMethodsStr = doc.Root.Element(TranslationConfiguration.KEY_CREATE_LOGGER_METHODS)?.Value.Trim();
+                string? loggerMethodsClass = doc.Root.Element(TranslationConfiguration.KEY_LOGGER_METHODS_CLASS)?.Value.Trim();
 
                 TextFormat textProcessingMode = DecodeTextProcessingMode(textProcessingModeStr) ?? GetTextProcessingMode();
 
-                TranslationConfiguration result = new TranslationConfiguration(assembly, defaultFile ?? string.Empty, generatedNamespace, generatedClassName, defaultLocale, textProcessingMode, "true".Equals(delayedUnitCreationStr, StringComparison.OrdinalIgnoreCase), "true".Equals(onlyDeclareKeysStr, StringComparison.OrdinalIgnoreCase), "true".Equals(createFilledMethodsStr, StringComparison.OrdinalIgnoreCase), "true".Equals(createStringAccessorsStr, StringComparison.OrdinalIgnoreCase), stringAccessorsClass, stringAccessorsCulture);
+                TranslationConfiguration result = new TranslationConfiguration(assembly, defaultFile ?? string.Empty, generatedNamespace, generatedClassName, defaultLocale, textProcessingMode, "true".Equals(delayedUnitCreationStr, StringComparison.OrdinalIgnoreCase), "true".Equals(onlyDeclareKeysStr, StringComparison.OrdinalIgnoreCase), "true".Equals(createFilledMethodsStr, StringComparison.OrdinalIgnoreCase), "true".Equals(createStringAccessorsStr, StringComparison.OrdinalIgnoreCase), stringAccessorsClass, stringAccessorsCulture, "true".Equals(createLoggerMethodsStr, StringComparison.OrdinalIgnoreCase), loggerMethodsClass);
 
                 if (string.IsNullOrEmpty(defaultFile))
                     return result;

@@ -18,6 +18,16 @@ This class has methods that let you enumerate available translations so that you
 
 You can refer to the sample projects to see how handy these methods are in presenting the list of translations in your UI.
 
+## Servers and the Invariant Globalization Mode
+
+Servers and containers often run in the globalization-invariant mode of .NET (the `InvariantGlobalization` project property or the `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1` environment variable), which loads no ICU or NLS culture data. In this mode:
+
+* Cultures other than the invariant one can be created only when the project also sets `<PredefinedCulturesOnly>false</PredefinedCulturesOnly>`. With the default setting of the mode, `new CultureInfo("de-AT")` throws <xref:System.Globalization.CultureNotFoundException>, and <xref:Tlumach.TranslationManager.ListCultures(System.Collections.Generic.IList{System.String})> skips every file.
+* A culture carries only its name: `TwoLetterISOLanguageName` is "iv" and `Parent` is the invariant culture for every culture. Tlumach therefore derives the language and the fallback chain from the name of the culture (<xref:Tlumach.Base.LanguageTags>): for "zh-Hans-CN", the translation manager tries "zh-Hans-CN", "zh-Hans", and "zh" (in the `translations` section of the configuration and in the names of files), and then the default translation. The fallback works the same way with and without culture data, and it cannot be turned off.
+* <xref:Tlumach.TranslationManager.ListCultures(System.Collections.Generic.IList{System.String})> returns the culture of a file named with a language only (`Strings_de.json`) as the neutral culture "de", because the mode cannot map a language to its specific culture.
+* The plural rules of ICU messages follow the language of the name, so they work as with culture data.
+* Numbers and dates in placeholders are formatted with the data of the culture object, which is the invariant data in this mode: "1,234.5" in every language. This is how .NET behaves in this mode; format the values yourself, or do not use the mode, if your texts need the formats of the language.
+
 ## Switching Current Language
 
 Switching current language makes sense in the applications that produce text in one language at a time (mostly, desktop and mobile applications). If you have a server application that serves client requests, you will likely use the language of the client, and the "current language" concept will not be applicable to your scenario.

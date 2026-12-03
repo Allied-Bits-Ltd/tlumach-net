@@ -46,7 +46,11 @@ internal static class CultureNames
     {
         culture = null;
 
-        if (name is null || string.IsNullOrWhiteSpace(name) || !KnownNames.Contains(name.Trim()))
+        if (name is null || string.IsNullOrWhiteSpace(name))
+            return false;
+
+        // In the globalization-invariant mode of .NET, there is no list of cultures (only the invariant one is listed), so a name that has the form of a culture name is accepted
+        if (KnownNames.Count == 0 ? !LooksLikeCultureName(name.Trim()) : !KnownNames.Contains(name.Trim()))
             return false;
 
         try
@@ -58,5 +62,19 @@ internal static class CultureNames
         {
             return false;
         }
+    }
+
+    /// <summary>
+    /// Tells whether a name has the form of a culture name: a language of two or three letters followed by subtags of two to eight letters or digits, separated by '-' or '_'.
+    /// </summary>
+    /// <param name="name">The name.</param>
+    /// <returns><see langword="true"/> when the name has the form of a culture name.</returns>
+    private static bool LooksLikeCultureName(string name)
+    {
+        string[] subtags = name.Split(new[] { '-', '_' });
+        if (subtags[0].Length is < 2 or > 3 || !subtags[0].All(c => c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z')))
+            return false;
+
+        return subtags.Skip(1).All(s => s.Length is >= 2 and <= 8 && s.All(c => c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9')));
     }
 }

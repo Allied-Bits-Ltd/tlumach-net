@@ -32,6 +32,8 @@ public class TlumachCultureOptions
     /// </summary>
     public const string DefaultCultureEndpoint = "/tlumach/culture";
 
+    private static readonly char[] NameSeparators = ['-', '_'];
+
     // The names of all cultures known to the runtime, built once on first use (Lazy<T> is thread-safe by default).
     private static readonly Lazy<HashSet<string>> PredefinedCultureNames = new(
         () => new HashSet<string>(CultureInfo.GetCultures(CultureTypes.AllCultures).Select(c => c.Name), StringComparer.OrdinalIgnoreCase));
@@ -71,7 +73,18 @@ public class TlumachCultureOptions
                 return supported;
         }
 
-        return FindSupportedCultureByLanguage(culture.TwoLetterISOLanguageName);
+        // In the globalization-invariant mode, a culture has no parent other than the invariant culture, so the prefixes of its name are tried as well (e.g., "de" for "de-AT")
+        for (string current = culture.Name; current.Length > 0;)
+        {
+            CultureInfo? supported = FindSupportedCultureByExactName(current);
+            if (supported is not null)
+                return supported;
+
+            int separator = current.LastIndexOfAny(NameSeparators);
+            current = separator < 0 ? string.Empty : current[..separator];
+        }
+
+        return FindSupportedCultureByLanguage(LanguageOf(culture.Name));
     }
 
     /// <summary>
@@ -126,8 +139,7 @@ public class TlumachCultureOptions
             current = separator < 0 ? string.Empty : current[..separator];
         }
 
-        int languageEnd = cultureName.IndexOf('-', StringComparison.Ordinal);
-        string language = languageEnd < 0 ? cultureName : cultureName[..languageEnd];
+        string language = LanguageOf(cultureName);
         return language.Length == 0 ? null : FindSupportedCultureByLanguage(language);
     }
 
@@ -150,6 +162,17 @@ public class TlumachCultureOptions
         return SupportedCultures.Count > 0 ? SupportedCultures[0] : current;
     }
 
+    /// <summary>
+    /// Returns the language of a culture name: the part before the first '-' or '_'. Unlike <see cref="CultureInfo.TwoLetterISOLanguageName"/>, it does not need culture data, which is absent in the globalization-invariant mode.
+    /// </summary>
+    /// <param name="cultureName">The name of the culture.</param>
+    /// <returns>The language.</returns>
+    private static string LanguageOf(string cultureName)
+    {
+        int languageEnd = cultureName.IndexOfAny(NameSeparators);
+        return languageEnd < 0 ? cultureName : cultureName[..languageEnd];
+    }
+
     private CultureInfo? FindSupportedCultureByExactName(string name)
     {
         foreach (CultureInfo supported in SupportedCultures)
@@ -165,7 +188,8 @@ public class TlumachCultureOptions
     {
         foreach (CultureInfo supported in SupportedCultures)
         {
-            if (supported.TwoLetterISOLanguageName.Equals(language, StringComparison.OrdinalIgnoreCase))
+            // The language is derived from the name: in the globalization-invariant mode, TwoLetterISOLanguageName is "iv" for every culture
+            if (LanguageOf(supported.Name).Equals(language, StringComparison.OrdinalIgnoreCase))
                 return supported;
         }
 

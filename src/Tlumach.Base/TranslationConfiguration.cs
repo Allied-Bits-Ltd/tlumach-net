@@ -92,6 +92,17 @@ namespace Tlumach.Base
         public const string KEY_STRING_ACCESSORS_CULTURE = "stringAccessorsCulture";
 
         /// <summary>
+        /// When set to <see langword="true"/>, indicates that the generator should generate a class with extension methods of <c>Microsoft.Extensions.Logging.ILogger</c>, one per key that has logging metadata
+        /// (for ARB files, the <c>x-log-level</c> property of the metadata of the key). The methods write structured log messages, whose text is translated to the current culture of the translation manager.
+        /// </summary>
+        public const string KEY_CREATE_LOGGER_METHODS = "createLoggerMethods";
+
+        /// <summary>
+        /// The name of the class with logger methods generated because of <see cref="KEY_CREATE_LOGGER_METHODS"/>. The default is the name of the generated class followed by "Logger".
+        /// </summary>
+        public const string KEY_LOGGER_METHODS_CLASS = "loggerMethodsClass";
+
+        /// <summary>
         /// The optional notation to specify the file, from which all translations not listed specifically are loaded. This values gets converted to "other" in the code but may be used for clarity in the configuration files.
         /// </summary>
         public const string KEY_TRANSLATION_ASTERISK = "*";
@@ -184,6 +195,16 @@ namespace Tlumach.Base
         /// Gets the culture read by the string accessors generated because of <see cref="CreateStringAccessors"/>. When this property is set to "ambient", the accessors read the culture of the thread; otherwise they read the culture of the translation manager.
         /// </summary>
         public string? StringAccessorsCulture { get; }
+
+        /// <summary>
+        /// Gets the indicator used by the generator to generate a class with extension methods of <c>Microsoft.Extensions.Logging.ILogger</c> for the keys that have logging metadata.
+        /// </summary>
+        public bool CreateLoggerMethods { get; }
+
+        /// <summary>
+        /// Gets the name of the class with logger methods generated because of <see cref="CreateLoggerMethods"/>. When this property is empty, the generator uses the name of the generated class followed by "Logger".
+        /// </summary>
+        public string? LoggerMethodsClass { get; }
 
         /// <summary>
         /// Gets the list of individual translation items covered by the configuration.
@@ -287,6 +308,31 @@ namespace Tlumach.Base
             CreateStringAccessors = createStringAccessors;
             StringAccessorsClass = stringAccessorsClass;
             StringAccessorsCulture = stringAccessorsCulture;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TranslationConfiguration"/> class.
+        /// <para>Used by configuration parsers.</para>
+        /// </summary>
+        /// <param name="assembly">An optional assembly that contains translations. May be empty if files are loaded from the disk.</param>
+        /// <param name="defaultFile">a reference to the default file for the translation.</param>
+        /// <param name="namespace">The namespace to which the class with generated translation units belongs.</param>
+        /// <param name="className">The name of the class with generated translation units.</param>
+        /// <param name="defaultFileLocale">The locale specified in the file (when supported by the file format).</param>
+        /// <param name="textProcessingMode">Specifies how the translation entries should be parsed to determine whether they contain placeholders and to replace these placeholders with real values. See <seealso cref="TextFormat"/> for details.</param>
+        /// <param name="delayedUnitCreation">Tells the generator to generate code for delayed creation of generated translation units.</param>
+        /// <param name="onlyDeclareKeys">Tells the generator to skip generation of translation units and just add key constants.</param>
+        /// <param name="createFilledMethods">Tells the generator to create descendant classes with "Filled" methods for entries with placeholders in the text.</param>
+        /// <param name="createStringAccessors">Tells the generator to generate a nested class with string accessors of the keys.</param>
+        /// <param name="stringAccessorsClass">The name of the class with string accessors. Pass <see langword="null"/> to use the default name.</param>
+        /// <param name="stringAccessorsCulture">The culture read by the string accessors, either "manager" or "ambient". Pass <see langword="null"/> to use the default.</param>
+        /// <param name="createLoggerMethods">Tells the generator to generate a class with extension methods of <c>ILogger</c> for the keys that have logging metadata.</param>
+        /// <param name="loggerMethodsClass">The name of the class with logger methods. Pass <see langword="null"/> to use the default name.</param>
+        public TranslationConfiguration(Assembly? assembly, string defaultFile, string? @namespace, string? className, string? defaultFileLocale, TextFormat textProcessingMode, bool delayedUnitCreation, bool onlyDeclareKeys, bool createFilledMethods, bool createStringAccessors, string? stringAccessorsClass, string? stringAccessorsCulture, bool createLoggerMethods, string? loggerMethodsClass)
+            : this(assembly, defaultFile, @namespace, className, defaultFileLocale, textProcessingMode, delayedUnitCreation, onlyDeclareKeys, createFilledMethods, createStringAccessors, stringAccessorsClass, stringAccessorsCulture)
+        {
+            CreateLoggerMethods = createLoggerMethods;
+            LoggerMethodsClass = loggerMethodsClass;
         }
 
         private TranslationConfiguration()

@@ -65,4 +65,7 @@ public static class ValidationCodes
 
     /// <summary>A ResX translation file is embedded in a way that makes it unreadable for the translation manager (compiled into binary resources, moved into a satellite assembly, or embedded without its extension).</summary>
     public const string ResxNotEmbeddedAsText = "TLUMACHVAL013";
+
+    /// <summary>The text of a key in a translation has placeholders that the text of the key in the default file does not have, or lacks placeholders that the default text has.</summary>
+    public const string PlaceholderMismatch = "TLUMACHVAL014";
 }

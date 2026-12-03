@@ -55,6 +55,12 @@ public abstract class BaseXmlWriter : BaseWriter
         if (!string.IsNullOrEmpty(config.StringAccessorsCulture))
             root.Add(new XElement(TranslationConfiguration.KEY_STRING_ACCESSORS_CULTURE, config.StringAccessorsCulture));
 
+        if (config.CreateLoggerMethods)
+            root.Add(new XElement(TranslationConfiguration.KEY_CREATE_LOGGER_METHODS, "true"));
+
+        if (!string.IsNullOrEmpty(config.LoggerMethodsClass))
+            root.Add(new XElement(TranslationConfiguration.KEY_LOGGER_METHODS_CLASS, config.LoggerMethodsClass));
+
         if (config.TextProcessingMode.HasValue)
             root.Add(new XElement(TranslationConfiguration.KEY_TEXT_PROCESSING_MODE, config.TextProcessingMode.ToString() ?? string.Empty));
 

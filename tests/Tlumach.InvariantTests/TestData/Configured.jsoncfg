@@ -1,0 +1,7 @@
+{
+  "defaultFile": "Configured.json",
+  "translations": {
+    "de": "Deutsch.json",
+    "pl": "Polski.json"
+  }
+}

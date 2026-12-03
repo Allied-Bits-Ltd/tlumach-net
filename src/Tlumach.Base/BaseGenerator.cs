@@ -30,7 +30,7 @@ namespace Tlumach.Base;
 /// <summary>
 /// Includes core functions that generate the C# source code.
 /// </summary>
-public class BaseGenerator
+public partial class BaseGenerator
 {
 #pragma warning disable CA1707 // Remove the underscores from member name ...
     protected const string OPTION_DELAYED_UNITS = "DelayedUnitCreation";
@@ -42,6 +42,29 @@ public class BaseGenerator
     protected const string OPTION_STRING_ACCESSORS_CLASS = "StringAccessorsClass";
     protected const string OPTION_STRING_ACCESSORS_CULTURE = "StringAccessorsCulture";
     protected const string OPTION_USE_CONTEXT_CULTURE = "UseContextCulture";
+    protected const string OPTION_LOGGER_METHODS = "CreateLoggerMethods";
+    protected const string OPTION_LOGGER_METHODS_CLASS = "LoggerMethodsClass";
+
+    /// <summary>
+    /// The option that tells whether the compilation contains <c>Microsoft.Extensions.Logging.ILogger</c>. It is not an MSBuild property: the generator sets it from the compilation.
+    /// When the option is absent, the type is assumed to be available.
+    /// </summary>
+    protected const string OPTION_LOGGER_AVAILABLE = "LoggerAvailable";
+
+    /// <summary>
+    /// The diagnostic reported when logger methods are requested but <c>Microsoft.Extensions.Logging.ILogger</c> is not found in the compilation.
+    /// </summary>
+    protected const string DIAG_LOGGER_NOT_REFERENCED = "TLUMACHGEN002";
+
+    /// <summary>
+    /// The diagnostic reported for logging metadata of a key that is not valid (for example, an unknown log level).
+    /// </summary>
+    protected const string DIAG_INVALID_LOG_METADATA = "TLUMACHGEN003";
+
+    /// <summary>
+    /// The diagnostic reported when two keys of one set use the same event id.
+    /// </summary>
+    protected const string DIAG_DUPLICATE_EVENT_ID = "TLUMACHGEN004";
 
     /// <summary>
     /// The option that tells whether the language version of the project supports nullable reference types (C# 8 and later). It is not an MSBuild property:
@@ -82,7 +105,17 @@ public class BaseGenerator
         // this constructor does nothing
     }
 
-    protected static string? GenerateClass(string configFile, string projectDir, Dictionary<string, string> options)
+    protected static string? GenerateClass(string configFile, string projectDir, Dictionary<string, string> options) => GenerateClass(configFile, projectDir, options, null);
+
+    /// <summary>
+    /// Generates the source code of the class (and, when requested, of the logger methods) for a configuration file.
+    /// </summary>
+    /// <param name="configFile">The configuration file.</param>
+    /// <param name="projectDir">The directory of the project.</param>
+    /// <param name="options">The options passed by the build.</param>
+    /// <param name="messages">An optional list that receives the problems that do not stop the generation, which the generator reports as diagnostics.</param>
+    /// <returns>The source code, or <see langword="null"/> when no parser reads the configuration file.</returns>
+    protected static string? GenerateClass(string configFile, string projectDir, Dictionary<string, string> options, List<GeneratorMessage>? messages)
     {
         if (configFile is null)
             throw new ArgumentNullException(nameof(configFile));
@@ -178,12 +211,12 @@ public class BaseGenerator
 
         StringBuilder builder = new();
 
-        EmitMainBody(builder, configuration, translationTree, relativeDir, translation, options, textFormat);
+        EmitMainBody(builder, configuration, translationTree, relativeDir, translation, options, textFormat, configFile, messages);
 
         return builder.ToString();
     }
 
-    private static void EmitMainBody(StringBuilder builder, TranslationConfiguration configuration, TranslationTree translationTree, string relativeDir, Translation? translation, Dictionary<string, string> options, TextFormat textProcessingMode)
+    private static void EmitMainBody(StringBuilder builder, TranslationConfiguration configuration, TranslationTree translationTree, string relativeDir, Translation? translation, Dictionary<string, string> options, TextFormat textProcessingMode, string configFile, List<GeneratorMessage>? messages)
     {
         bool addLine;
         string? usingNamespace = null;
@@ -311,7 +344,13 @@ public class BaseGenerator
 
         EmitGroupUnitDeclarations(builder, translationTree, translationTree.RootNode, 1, usingNamespace, delayedUnits, onlyDeclareKeys, createFilledMethods, string.Empty, textProcessingMode, translation, stringAccessors, nullableMark);
 
-        builder.AppendLine("    }").AppendLine().AppendLine("}");
+        builder.AppendLine("    }").AppendLine();
+
+        // The logger methods are extension methods, which must be declared in a top-level static class, so the class follows the generated class in the same namespace
+        if (translation is not null && LoggerMethodsRequested(configuration, options))
+            EmitLoggerClass(builder, configuration, translation, options, textProcessingMode, nullableAnnotations, configFile, messages);
+
+        builder.AppendLine("}");
     }
 
     /// <summary>

@@ -105,3 +105,19 @@ In both `DotNet` and `Arb` modes, Tlumach will try to walk through the templated
 When handling translation units coming from Arb files, Tlumach recognizes string, numeric, and date-time placeholders and supports most of Arb format specifiers.
 
 In ICU-compatible placeholders, Tlumach supports `select`, `selectordinal`, `plural`, `number`, `date`, `time`, and `datetime` kinds. Sophisticated format specifiers embedded into ICU-compatible placeholders are not fully supported, but the corresponding improvements are in the plan.
+
+### Plural rules
+
+`plural` and `selectordinal` choose a branch by the plural rules of the Unicode CLDR for the language of the culture used for formatting: cardinal rules for `plural` and ordinal rules for `selectordinal`. The rules are a part of Tlumach (<xref:Tlumach.Base.PluralRules>), so neither a dependency nor culture data is needed:
+
+* English has only `one` and `other` (0 and 2 are `other`); French has `one` for 0 and 1; Polish, Ukrainian, Russian, and Czech have `few` and `many`; Arabic and Welsh have all six categories, and so on. English ordinals are `one` (1st, 21st), `two` (2nd), `few` (3rd), and `other` (4th, 11th).
+* A branch is chosen in this order: an exact match (`=0`, `=1`), compared with the value itself; then the category of the value (minus the `offset:`, if one is given); then `other`. A category without a branch falls back to `other`, and a message without `other` fails.
+* `#` in a branch is replaced by the value minus the offset, formatted with the culture. A `#` inside a nested argument belongs to that argument.
+* The language is the first part of the name of the culture (`pl` for `pl-PL`), and a full name is tried first where its rules differ (`pt-PT`). A language without rules in CLDR uses the rules of the CLDR root (every number is `other`). The invariant culture uses the rules of English.
+* The digits after the decimal point count, as in CLDR: in English, `1` is `one`, while `1.0m` (a `decimal` with one decimal place) and `1.5` are `other`.
+
+```json
+"Removed": "{count, plural, =0{No objects removed} one{# object removed} other{# objects removed}}"
+```
+
+A placeholder declared with the type `int` or `num` in the ARB metadata takes its ICU argument into account whether or not it declares a `format`.

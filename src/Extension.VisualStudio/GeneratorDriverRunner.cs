@@ -46,7 +46,12 @@ internal static class GeneratorDriverRunner
         IEnumerable<string> configFilePaths,
         Dictionary<string, string> options)
     {
-        var compilation = CSharpCompilation.Create("tlumach-gen-host");
+        // The generator emits the logger methods (createLoggerMethods) only when the compilation contains Microsoft.Extensions.Logging.ILogger, and reports an error otherwise.
+        // This host compilation has no references; it exists only to run the generator, and the build of the project checks the real references. A declaration of the interface
+        // lets the generator produce the same sources as in the build of a project that references Microsoft.Extensions.Logging.Abstractions.
+        var compilation = CSharpCompilation.Create(
+            "tlumach-gen-host",
+            new[] { CSharpSyntaxTree.ParseText("namespace Microsoft.Extensions.Logging { public interface ILogger { } }") });
 
         ImmutableArray<AdditionalText> additionalTexts = configFilePaths
             .Select(static p => (AdditionalText)new TlumachAdditionalText(p))
@@ -85,6 +90,8 @@ internal static class GeneratorDriverRunner
         "StringAccessorsClass" => "build_property.TlumachGeneratorStringAccessorsClass",
         "StringAccessorsCulture" => "build_property.TlumachGeneratorStringAccessorsCulture",
         "UseContextCulture" => "build_property.TlumachGeneratorUseContextCulture",
+        "CreateLoggerMethods" => "build_property.TlumachGeneratorCreateLoggerMethods",
+        "LoggerMethodsClass" => "build_property.TlumachGeneratorLoggerMethodsClass",
         _                    => key,
     };
 }
