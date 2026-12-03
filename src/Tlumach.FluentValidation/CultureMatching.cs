@@ -36,6 +36,10 @@ internal static class CultureMatching
         while (!current.IsNeutralCulture && current.Parent.Name.Length != 0)
             current = current.Parent;
 
+        // In the globalization-invariant mode, a culture has no data and no parent, so the language is taken from the name
+        if (!current.IsNeutralCulture && current.Name.Length > 0)
+            return Tlumach.Base.LanguageTags.GetLanguage(current);
+
         return current.Name;
     }
 

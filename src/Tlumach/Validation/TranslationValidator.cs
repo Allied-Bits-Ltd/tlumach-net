@@ -319,8 +319,9 @@ public static class TranslationValidator
 
         ReportShadowedFiles(report, configuration, configDirectory, projectDirectory, defaultFileName, conventional);
 
-        // Load the default translation first: the keys of the other files are compared with its keys
+        // Load the default translation first: the keys and the placeholders of the other files are compared with its keys and placeholders
         Dictionary<string, string>? defaultKeys = null;
+        Dictionary<string, IList<string>>? defaultPlaceholders = null;
 
         foreach (Candidate candidate in candidates)
         {
@@ -343,11 +344,14 @@ public static class TranslationValidator
                 continue;
             }
 
-            Dictionary<string, string>? keys = ValidateTranslationFile(report, verified, candidate, textProcessingMode, isDefault ? null : defaultKeys, cancellationToken);
+            Dictionary<string, string>? keys = ValidateTranslationFile(report, verified, candidate, textProcessingMode, isDefault ? null : defaultKeys, isDefault ? null : defaultPlaceholders, out Dictionary<string, IList<string>>? placeholders, cancellationToken);
             CountMessages(report, verified, messagesBefore);
 
             if (isDefault)
+            {
                 defaultKeys = keys;
+                defaultPlaceholders = placeholders;
+            }
         }
 
         return report;
@@ -617,9 +621,13 @@ public static class TranslationValidator
         {
             CultureNames.TryGetCulture(group.Key, out CultureInfo? culture);
 
+            // As the translation manager does: the full name, then the shorter prefixes of the name down to the language, derived from the name and not from culture data
             string? configured = ConfiguredFile(configuration, group.Key, configDirectory, projectDirectory);
-            if (configured is null && culture is not null && !culture.IsNeutralCulture)
-                configured = ConfiguredFile(configuration, culture.TwoLetterISOLanguageName, configDirectory, projectDirectory);
+            if (culture is not null)
+            {
+                foreach (string name in LanguageTags.GetFallbackNames(culture))
+                    configured ??= ConfiguredFile(configuration, name, configDirectory, projectDirectory);
+            }
 
             configured ??= otherFile;
 
@@ -662,9 +670,10 @@ public static class TranslationValidator
     /// Loads a translation file with the parser and the text processing mode that the translation manager uses, checks the templates of its entries, and compares its keys with the keys of the default file.
     /// </summary>
     /// <returns>The keys of the file, as the translation stores them mapped to the keys as the file writes them (for the default file, used to check the other files), or <see langword="null"/> when the file could not be loaded.</returns>
-    private static Dictionary<string, string>? ValidateTranslationFile(ConfigurationValidationReport report, ValidatedFile verified, Candidate candidate, TextFormat? textProcessingMode, Dictionary<string, string>? defaultKeys, CancellationToken cancellationToken)
+    private static Dictionary<string, string>? ValidateTranslationFile(ConfigurationValidationReport report, ValidatedFile verified, Candidate candidate, TextFormat? textProcessingMode, Dictionary<string, string>? defaultKeys, Dictionary<string, IList<string>>? defaultPlaceholders, out Dictionary<string, IList<string>>? placeholders, CancellationToken cancellationToken)
     {
         string path = candidate.Path;
+        placeholders = null;
 
         BaseParser? parser = FileFormats.GetParser(Extension(path));
         if (parser is null)
@@ -733,13 +742,17 @@ public static class TranslationValidator
             verified.EntryCount = Math.Max(verified.EntryCount, translation.Count);
 
             allKeys ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            placeholders ??= new Dictionary<string, IList<string>>(StringComparer.OrdinalIgnoreCase);
             foreach (KeyValuePair<string, TranslationEntry> pair in translation)
             {
                 if (!allKeys.ContainsKey(pair.Key))
+                {
                     allKeys.Add(pair.Key, pair.Value.Key);
+                    placeholders.Add(pair.Key, PlaceholderNames(pair.Value, textProcessingMode ?? TextFormat.None));
+                }
             }
 
-            CheckEntries(report, parser, content, path, translation, culture, locale, locales.Count, textProcessingMode, defaultKeys);
+            CheckEntries(report, parser, content, path, translation, culture, locale, locales.Count, textProcessingMode, defaultKeys, defaultPlaceholders);
         }
 
         return allKeys;
@@ -748,7 +761,7 @@ public static class TranslationValidator
     /// <summary>
     /// Checks the templates of the entries and, for a file other than the default one, compares its keys with the keys of the default file in both directions.
     /// </summary>
-    private static void CheckEntries(ConfigurationValidationReport report, BaseParser parser, string content, string path, Translation translation, CultureInfo? culture, string? locale, int localeCount, TextFormat? textProcessingMode, Dictionary<string, string>? defaultKeys)
+    private static void CheckEntries(ConfigurationValidationReport report, BaseParser parser, string content, string path, Translation translation, CultureInfo? culture, string? locale, int localeCount, TextFormat? textProcessingMode, Dictionary<string, string>? defaultKeys, Dictionary<string, IList<string>>? defaultPlaceholders)
     {
         if (defaultKeys is not null)
             ReportKeysMissingFromTranslation(report, path, translation, locale, localeCount, defaultKeys);
@@ -758,6 +771,7 @@ public static class TranslationValidator
 
         List<(TranslationEntry Entry, TemplateProblem Problem)> templateProblems = [];
         List<TranslationEntry> keysNotInDefault = [];
+        List<(TranslationEntry Entry, string Message)> placeholderMismatches = [];
 
         foreach (KeyValuePair<string, TranslationEntry> pair in translation)
         {
@@ -769,12 +783,19 @@ public static class TranslationValidator
 
             if (defaultKeys is not null && !defaultKeys.ContainsKey(pair.Key))
                 keysNotInDefault.Add(entry);
+
+            if (defaultPlaceholders is not null && defaultPlaceholders.TryGetValue(pair.Key, out IList<string>? expected))
+            {
+                string? mismatch = ComparePlaceholders(expected, PlaceholderNames(entry, mode));
+                if (mismatch is not null)
+                    placeholderMismatches.Add((entry, mismatch));
+            }
         }
 
-        if (templateProblems.Count == 0 && keysNotInDefault.Count == 0)
+        if (templateProblems.Count == 0 && keysNotInDefault.Count == 0 && placeholderMismatches.Count == 0)
             return;
 
-        List<string> keysToLocate = templateProblems.Select(p => p.Entry.Key).Concat(keysNotInDefault.Select(e => e.Key)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        List<string> keysToLocate = templateProblems.Select(p => p.Entry.Key).Concat(keysNotInDefault.Select(e => e.Key)).Concat(placeholderMismatches.Select(p => p.Entry.Key)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         Dictionary<string, (int Line, int Column)> positions = KeyLocator.Locate(parser, content, culture, textProcessingMode, keysToLocate);
 
         (int Line, int Column) PositionOf(TranslationEntry entry) => positions.TryGetValue(entry.Key, out (int Line, int Column) position) ? position : (int.MaxValue, 0);
@@ -787,6 +808,19 @@ public static class TranslationValidator
                 problem.Definite ? ValidationSeverity.Error : ValidationSeverity.Warning,
                 ValidationCodes.TemplateInvalid,
                 $"The text of the key '{entry.Key}'{ForLocale(locale, localeCount)} cannot be formatted: {problem.Message}",
+                path,
+                line,
+                column);
+        }
+
+        foreach ((TranslationEntry entry, string mismatch) in placeholderMismatches.OrderBy(p => PositionOf(p.Entry)).ThenBy(p => p.Entry.Key, StringComparer.OrdinalIgnoreCase))
+        {
+            (int line, int column) = positions.TryGetValue(entry.Key, out (int Line, int Column) position) ? position : (0, 0);
+            AddMessage(
+                report,
+                ValidationSeverity.Warning,
+                ValidationCodes.PlaceholderMismatch,
+                $"The placeholders of the key '{entry.Key}'{ForLocale(locale, localeCount)} differ from those of the default text: {mismatch}",
                 path,
                 line,
                 column);
@@ -806,6 +840,47 @@ public static class TranslationValidator
 
             AddMessage(report, ValidationSeverity.Info, ValidationCodes.KeyNotInDefault, message, path, line, column);
         }
+    }
+
+    /// <summary>
+    /// Returns the names of the placeholders of an entry, as they are written in its text, including the placeholders in the branches of ICU arguments.
+    /// </summary>
+    private static IList<string> PlaceholderNames(TranslationEntry entry, TextFormat textProcessingMode)
+    {
+        string? text = !string.IsNullOrEmpty(entry.EscapedText) ? entry.EscapedText : entry.Text;
+        if (text is null || text.Length == 0)
+            return [];
+
+#pragma warning disable CA1031 // A text that cannot be scanned is reported by the check of its template
+        try
+        {
+            return entry.CollectPlaceholderNames(text, textProcessingMode);
+        }
+        catch (Exception ex) when (ex is not (OperationCanceledException or OutOfMemoryException))
+        {
+            return [];
+        }
+#pragma warning restore CA1031
+    }
+
+    /// <summary>
+    /// Compares the placeholders of a translated text with those of the default text. The order does not matter: a translation may reorder the placeholders.
+    /// </summary>
+    /// <returns>The description of the difference, or <see langword="null"/> when the texts have the same placeholders.</returns>
+    private static string? ComparePlaceholders(IList<string> expected, IList<string> actual)
+    {
+        List<string> added = actual.Where(name => !expected.Contains(name, StringComparer.Ordinal)).ToList();
+        List<string> missing = expected.Where(name => !actual.Contains(name, StringComparer.Ordinal)).ToList();
+        if (added.Count == 0 && missing.Count == 0)
+            return null;
+
+        List<string> parts = [];
+        if (added.Count > 0)
+            parts.Add($"the translation adds {string.Join(", ", added.Select(n => "{" + n + "}"))}, which the default text does not have");
+        if (missing.Count > 0)
+            parts.Add($"the translation lacks {string.Join(", ", missing.Select(n => "{" + n + "}"))} of the default text");
+
+        return string.Join("; ", parts) + ".";
     }
 
     /// <summary>

@@ -42,6 +42,30 @@ namespace Tlumach.Generator
                 category: "TlumachGenerator",
                 defaultSeverity: DiagnosticSeverity.Error,
                 isEnabledByDefault: true);
+
+            internal static readonly DiagnosticDescriptor LoggerNotReferenced = new(
+                id: DIAG_LOGGER_NOT_REFERENCED,
+                title: "Microsoft.Extensions.Logging is not referenced",
+                messageFormat: "{0}",
+                category: "TlumachGenerator",
+                defaultSeverity: DiagnosticSeverity.Error,
+                isEnabledByDefault: true);
+
+            internal static readonly DiagnosticDescriptor InvalidLogMetadata = new(
+                id: DIAG_INVALID_LOG_METADATA,
+                title: "The logging metadata of a key is not valid",
+                messageFormat: "{0}",
+                category: "TlumachGenerator",
+                defaultSeverity: DiagnosticSeverity.Error,
+                isEnabledByDefault: true);
+
+            internal static readonly DiagnosticDescriptor DuplicateEventId = new(
+                id: DIAG_DUPLICATE_EVENT_ID,
+                title: "Two keys use the same event id",
+                messageFormat: "{0}",
+                category: "TlumachGenerator",
+                defaultSeverity: DiagnosticSeverity.Warning,
+                isEnabledByDefault: true);
         }
 
         private static void InitializeParsers()
@@ -95,6 +119,12 @@ namespace Tlumach.Generator
                     provider.GlobalOptions.TryGetValue("build_property.TlumachGenerator" + OPTION_STRING_ACCESSORS_CULTURE, out value);
                     if (value?.Length > 0)
                         result.Add(OPTION_STRING_ACCESSORS_CULTURE, value);
+                    provider.GlobalOptions.TryGetValue("build_property.TlumachGenerator" + OPTION_LOGGER_METHODS, out value);
+                    if (value?.Length > 0)
+                        result.Add(OPTION_LOGGER_METHODS, value);
+                    provider.GlobalOptions.TryGetValue("build_property.TlumachGenerator" + OPTION_LOGGER_METHODS_CLASS, out value);
+                    if (value?.Length > 0)
+                        result.Add(OPTION_LOGGER_METHODS_CLASS, value);
                     provider.GlobalOptions.TryGetValue("build_property.projectdir", out value);
                     if (value?.Length > 0)
                         result.Add("projectdir", value);
@@ -114,6 +144,19 @@ namespace Tlumach.Generator
                     return result;
                 });
 
+            // The logger methods use Microsoft.Extensions.Logging, which the project must reference; without it, an error is reported instead of code that does not compile.
+            // Only the result of the lookup reaches the pipeline, so a change of the compilation does not regenerate the classes unless the result changes.
+            IncrementalValueProvider<bool> loggerProvider = context.CompilationProvider
+                .Select(static (compilation, _) => compilation.GetTypeByMetadataName("Microsoft.Extensions.Logging.ILogger") is not null);
+
+            optionsProvider = optionsProvider.Combine(loggerProvider)
+                .Select(static (pair, _) =>
+                {
+                    Dictionary<string, string> result = new Dictionary<string, string>(pair.Left, StringComparer.OrdinalIgnoreCase);
+                    result[OPTION_LOGGER_AVAILABLE] = pair.Right ? "true" : "false";
+                    return result;
+                });
+
             // Scan the project directory for translation configuration files and put down their list
             IncrementalValuesProvider<AdditionalText> translationFiles = context.AdditionalTextsProvider.Where(IsTranslationConfigurationFile);
 
@@ -130,7 +173,11 @@ namespace Tlumach.Generator
                     options.TryGetValue("projectdir", out projectDir);
 
                     var fileNameOnly = Path.GetFileNameWithoutExtension(text.Path);
-                    var content = GenerateClass(text.Path, projectDir, options);
+                    List<GeneratorMessage> messages = [];
+                    var content = GenerateClass(text.Path, projectDir, options, messages);
+
+                    foreach (GeneratorMessage message in messages)
+                        ReportMessage(spc, message);
 
                     if (content is not null)
                     {
@@ -147,6 +194,25 @@ namespace Tlumach.Generator
                 string projectDirectory = source.Right.TryGetValue("projectdir", out string? directory) ? directory : string.Empty;
                 ValidationDiagnostics.Report(spc, text.Path, projectDirectory, defaultFileFailed: !generated);
             });
+        }
+
+        private static void ReportMessage(SourceProductionContext spc, GeneratorMessage message)
+        {
+            DiagnosticDescriptor descriptor = message.Id switch
+            {
+                DIAG_LOGGER_NOT_REFERENCED => Diags.LoggerNotReferenced,
+                DIAG_INVALID_LOG_METADATA => Diags.InvalidLogMetadata,
+                _ => Diags.DuplicateEventId,
+            };
+
+            Location location = Location.None;
+            if (!string.IsNullOrEmpty(message.FilePath))
+            {
+                var position = new Microsoft.CodeAnalysis.Text.LinePosition(Math.Max(message.Line - 1, 0), Math.Max(message.Column - 1, 0));
+                location = Location.Create(message.FilePath!, default(Microsoft.CodeAnalysis.Text.TextSpan), new Microsoft.CodeAnalysis.Text.LinePositionSpan(position, position));
+            }
+
+            spc.ReportDiagnostic(Diagnostic.Create(descriptor, location, message.Message));
         }
 
         private static void ReportError(SourceProductionContext spc, string path, Exception ex)

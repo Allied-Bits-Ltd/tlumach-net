@@ -1,0 +1,14 @@
+{
+    "BadLevel": "Bad level",
+    "@BadLevel": { "x-log-level": "Verbose" },
+    "BadId": "Bad id",
+    "@BadId": { "x-log-level": "Information", "x-log-event-id": "abc" },
+    "First": "First",
+    "@First": { "x-log-level": "Information", "x-log-event-id": 7 },
+    "Second": "Second",
+    "@Second": { "x-log-level": "Warning", "x-log-event-id": 7 },
+    "Zero1": "Zero one",
+    "@Zero1": { "x-log-level": "Information" },
+    "Zero2": "Zero two",
+    "@Zero2": { "x-log-level": "Information" }
+}

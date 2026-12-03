@@ -71,6 +71,10 @@ public abstract class BaseJsonWriter : BaseWriter
             WriteJsonProperty(TranslationConfiguration.KEY_STRING_ACCESSORS_CLASS, config.StringAccessorsClass!, false, sb);
         if (!string.IsNullOrEmpty(config.StringAccessorsCulture))
             WriteJsonProperty(TranslationConfiguration.KEY_STRING_ACCESSORS_CULTURE, config.StringAccessorsCulture!, false, sb);
+        if (config.CreateLoggerMethods)
+            WriteJsonProperty(TranslationConfiguration.KEY_CREATE_LOGGER_METHODS, "true", false, sb);
+        if (!string.IsNullOrEmpty(config.LoggerMethodsClass))
+            WriteJsonProperty(TranslationConfiguration.KEY_LOGGER_METHODS_CLASS, config.LoggerMethodsClass!, false, sb);
 
         if (config.TextProcessingMode.HasValue)
         {

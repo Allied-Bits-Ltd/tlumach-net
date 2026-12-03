@@ -296,6 +296,54 @@ namespace Tlumach.Tests
         }
 
         [Fact]
+        public void ShouldApplyCreateLoggerMethodsOption()
+        {
+            // The generator looks for ILogger in the compilation of the project, so the host compilation references Microsoft.Extensions.Logging.Abstractions, as the project of an application does
+            string source = GenerateSingleAndCompile(
+                "Logging.arbcfg",
+                Options(("TlumachGeneratorCreateLoggerMethods", "true")),
+                hostReferences: [MetadataReference.CreateFromFile(typeof(Microsoft.Extensions.Logging.ILogger).Assembly.Location)]);
+
+            Assert.Contains("public static class LoggingStringsLogger", source, StringComparison.Ordinal);
+            Assert.Contains("public static void started(this global::Microsoft.Extensions.Logging.ILogger logger, int Port)", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("void title(", source, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void ShouldApplyLoggerMethodsClassOption()
+        {
+            string source = GenerateSingleAndCompile(
+                "Logging.arbcfg",
+                Options(("TlumachGeneratorCreateLoggerMethods", "true"), ("TlumachGeneratorLoggerMethodsClass", "Log")),
+                hostReferences: [MetadataReference.CreateFromFile(typeof(Microsoft.Extensions.Logging.ILogger).Assembly.Location)]);
+
+            Assert.Contains("public static class Log", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("LoggingStringsLogger", source, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void ShouldNotCreateLoggerMethodsWithoutOption()
+        {
+            string source = GenerateSingleAndCompile("Logging.arbcfg", hostReferences: [MetadataReference.CreateFromFile(typeof(Microsoft.Extensions.Logging.ILogger).Assembly.Location)]);
+
+            Assert.DoesNotContain("Logger", source, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void ShouldReportErrorWhenLoggingIsNotReferenced()
+        {
+            // The host compilation does not reference Microsoft.Extensions.Logging.Abstractions
+            GeneratorRunResult result = RunGenerator(["Logging.arbcfg"], Options(("TlumachGeneratorCreateLoggerMethods", "true")));
+
+            Diagnostic diagnostic = Assert.Single(result.Diagnostics, d => d.Id == "TLUMACHGEN002");
+            Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
+
+            // The class itself is still generated, without the logger methods, so that the build reports only the missing reference
+            GeneratedSourceResult generated = Assert.Single(result.GeneratedSources);
+            Assert.DoesNotContain("LoggingStringsLogger", generated.SourceText.ToString(), StringComparison.Ordinal);
+        }
+
+        [Fact]
         public void ShouldApplyStringAccessorsClassOption()
         {
             string source = GenerateSingleAndCompile(
@@ -553,9 +601,9 @@ namespace Tlumach.Tests
         /// <summary>
         /// Runs the generator for one configuration file, checks that it produced exactly one source without diagnostics, compiles that source with the given language version, and returns it.
         /// </summary>
-        private static string GenerateSingleAndCompile(string configFile, Dictionary<string, string>? options = null, LanguageVersion languageVersion = LanguageVersion.Latest, IEnumerable<string>? extraSources = null)
+        private static string GenerateSingleAndCompile(string configFile, Dictionary<string, string>? options = null, LanguageVersion languageVersion = LanguageVersion.Latest, IEnumerable<string>? extraSources = null, IEnumerable<MetadataReference>? hostReferences = null)
         {
-            GeneratorRunResult result = RunGenerator([configFile], options, languageVersion);
+            GeneratorRunResult result = RunGenerator([configFile], options, languageVersion, hostReferences);
 
             Assert.Null(result.Exception);
             Assert.True(result.Diagnostics.IsEmpty, "Unexpected diagnostics: " + string.Join(Environment.NewLine, result.Diagnostics.Select(d => d.ToString())));
@@ -571,7 +619,7 @@ namespace Tlumach.Tests
             return source;
         }
 
-        private static GeneratorRunResult RunGenerator(string[] additionalFiles, Dictionary<string, string>? options = null, LanguageVersion languageVersion = LanguageVersion.Latest)
+        private static GeneratorRunResult RunGenerator(string[] additionalFiles, Dictionary<string, string>? options = null, LanguageVersion languageVersion = LanguageVersion.Latest, IEnumerable<MetadataReference>? hostReferences = null)
         {
             var parseOptions = new CSharpParseOptions(languageVersion);
 
@@ -597,7 +645,7 @@ namespace Tlumach.Tests
             var compilation = CSharpCompilation.Create(
                 assemblyName: $"GenDriverHost_{Guid.NewGuid():N}",
                 syntaxTrees: [CSharpSyntaxTree.ParseText("namespace GenDriver.Host { internal static class Empty { } }", parseOptions)],
-                references: [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
+                references: [MetadataReference.CreateFromFile(typeof(object).Assembly.Location), .. hostReferences ?? []],
                 options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
             driver = driver.RunGenerators(compilation);

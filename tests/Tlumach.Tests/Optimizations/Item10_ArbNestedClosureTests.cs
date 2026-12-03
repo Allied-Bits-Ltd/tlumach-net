@@ -40,9 +40,8 @@ namespace Tlumach.Tests.Optimizations
     {
         private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
 
-        // The "format" key is required for the ICU tail to be evaluated at all: without it,
-        // GetPlaceholderValue short-circuits to plain numeric formatting and the plural expression is
-        // never parsed. See PluralWithoutFormat_IgnoresTheIcuExpression below.
+        // A numeric placeholder with an ICU tail is evaluated whether or not it declares a "format".
+        // See PluralWithoutFormat_EvaluatesTheIcuExpression below.
         private const string IcuArb = """
 {
     "@@locale": "en",
@@ -120,12 +119,10 @@ namespace Tlumach.Tests.Optimizations
         }
 
         /// <summary>
-        /// Documents a pre-existing quirk that the closure change must not disturb: without a declared
-        /// <c>format</c>, a numeric placeholder never reaches <c>FormatArbNumber</c>, so the ICU
-        /// expression is ignored entirely and only the raw number is emitted.
+        /// A numeric placeholder without a declared <c>format</c> still evaluates its ICU expression. Up to version 2.1, the expression was ignored and only the raw number was emitted.
         /// </summary>
         [Fact]
-        public void PluralWithoutFormat_IgnoresTheIcuExpression()
+        public void PluralWithoutFormat_EvaluatesTheIcuExpression()
         {
             Translation translation = OptimizationFixtures.ParseArb(IcuArb);
 
@@ -134,7 +131,7 @@ namespace Tlumach.Tests.Optimizations
                 TextFormat.Arb,
                 OptimizationFixtures.Values(("count", 5)));
 
-            Assert.Equal("5", result);
+            Assert.Equal("several items", result);
         }
 
         [Theory]

@@ -40,6 +40,9 @@ jobs:
       - name: Test the generator
         run: dotnet test tests/Tlumach.GeneratorTests/Tlumach.GeneratorTests.csproj -c Release
 
+      - name: Test in the globalization-invariant mode
+        run: dotnet test tests/Tlumach.InvariantTests/Tlumach.InvariantTests.csproj -c Release
+
       - name: Test the writers
         run: dotnet test tests/Tlumach.WriterTests/Tlumach.WriterTests.csproj -c Release
 

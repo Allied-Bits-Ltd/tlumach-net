@@ -125,6 +125,15 @@ namespace Tlumach.Generator
             isEnabledByDefault: true,
             helpLinkUri: HelpLink);
 
+        private static readonly DiagnosticDescriptor PlaceholderMismatchDescriptor = new(
+            id: ValidationCodes.PlaceholderMismatch,
+            title: "The placeholders of a translated text differ from those of the default text",
+            messageFormat: "{0}",
+            category: Category,
+            defaultSeverity: DiagnosticSeverity.Warning,
+            isEnabledByDefault: true,
+            helpLinkUri: HelpLink);
+
         private static readonly Dictionary<string, DiagnosticDescriptor> Descriptors = new(StringComparer.Ordinal)
         {
             [ValidationCodes.ReferencedFileMissing] = ReferencedFileMissingDescriptor,
@@ -137,6 +146,7 @@ namespace Tlumach.Generator
             [ValidationCodes.NoParser] = NoParserDescriptor,
             [ValidationCodes.KeyMissingFromTranslation] = KeyMissingFromTranslationDescriptor,
             [ValidationCodes.ResxNotEmbeddedAsText] = ResxNotEmbeddedAsTextDescriptor,
+            [ValidationCodes.PlaceholderMismatch] = PlaceholderMismatchDescriptor,
         };
 
         /// <summary>

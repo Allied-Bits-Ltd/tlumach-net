@@ -69,6 +69,7 @@ namespace Tlumach.Base
         private const string ARB_KEY_SCREEN = "screen";
         private const string ARB_KEY_VIDEO = "video";
         private const string ARB_KEY_PLACEHOLDERS = "placeholders";
+        private const string ARB_CUSTOM_PROPERTY_PREFIX = "x-";
         private const string ARB_KEY_FORMAT = "format";
         private const string ARB_KEY_EXAMPLE = "example";
         private const string ARB_KEY_OPTIONAL_PARAMETERS = "optionalParameters";
@@ -309,6 +310,22 @@ namespace Tlumach.Base
             foreach (var childProp in metadataObj.EnumerateObject())
             {
                 string childPropName = childProp.Name.Trim();
+
+                // Custom metadata ("x-" prefix, as ARB recommends for the attributes that are not a part of the specification), such as the logging metadata used by the generator
+                if (childPropName.StartsWith(ARB_CUSTOM_PROPERTY_PREFIX, StringComparison.OrdinalIgnoreCase))
+                {
+                    string? customValue = childProp.Value.ValueKind switch
+                    {
+                        JsonValueKind.String => childProp.Value.GetString(),
+                        JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False => childProp.Value.GetRawText(),
+                        _ => null,
+                    };
+
+                    if (customValue is not null)
+                        entry.SetCustomProperty(childPropName, customValue);
+
+                    continue;
+                }
 
                 if (childProp.Value.ValueKind == JsonValueKind.String)
                 {

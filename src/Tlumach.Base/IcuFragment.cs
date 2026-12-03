@@ -81,7 +81,7 @@ namespace Tlumach.Base
         internal static string? EvaluateNoName(string content, ref int placeholderIndex, object value, Func<string, int, (object?, int)> getPlaceholderValueFunc, /*Func<string, int, object?> getParamValueFunc, */CultureInfo? culture = null, Func<decimal, CultureInfo?, string>? pluralCategory = null)
         {
             culture ??= CultureInfo.InvariantCulture;
-            pluralCategory ??= SimplePluralCategory; // swap with a CLDR-aware resolver later
+            pluralCategory ??= PluralRules.GetCardinalCategory;
 
             content = content.Trim();
 
@@ -124,12 +124,16 @@ namespace Tlumach.Base
                 if (!TryGetNumeric(value, out var n))
                     n = 0m;
 
-                var cat = OrdinalCategory(n, culture);
-                if (!options.TryGetValue(cat, out var chosen) &&
-                    !options.TryGetValue("other", out chosen))
-                    throw new FormatException("ICU selectordinal: missing 'other' branch.");
+                // ICU selection order: an exact '=N' match, then the CLDR category, then 'other'
+                if (!TryGetExactMatch(options, n, out var chosen))
+                {
+                    var cat = PluralRules.GetOrdinalCategory(n, culture);
+                    if (!options.TryGetValue(cat, out chosen) &&
+                        !options.TryGetValue("other", out chosen))
+                        throw new FormatException("ICU selectordinal: missing 'other' branch.");
+                }
 
-                return RenderPlaceholderText(chosen.Replace("#", n.ToString(culture)), ref placeholderIndex, getPlaceholderValueFunc);
+                return RenderPlaceholderText(ReplaceNumberSign(chosen, n.ToString(culture)), ref placeholderIndex, getPlaceholderValueFunc);
             }
             else
             if (string.Equals(kind, "plural", StringComparison.OrdinalIgnoreCase))
@@ -166,11 +170,12 @@ namespace Tlumach.Base
                 if (!TryGetNumeric(value, out var n))
                     n = 0m;
 
-                // exact match first (=n)
-                if (options.TryGetValue("=" + n.ToString(CultureInfo.InvariantCulture), out var exact))
+                // ICU selection order: an exact '=N' match (against the value itself), then the CLDR category (of the value minus the offset), then 'other'.
+                // A category without a branch falls back to 'other'.
+                if (TryGetExactMatch(options, n, out var exact))
                     return RenderPluralText(exact, n, offset, ref placeholderIndex, value, getPlaceholderValueFunc, /*getParamValueFunc, */culture);
 
-                var cat = pluralCategory(n, culture); // "one", "few", ...
+                var cat = pluralCategory(n - offset, culture); // "one", "few", ...
                 if (!options.TryGetValue(cat, out var chosen) && !options.TryGetValue("other", out chosen))
                     throw new FormatException("ICU plural: missing 'other' branch");
 
@@ -222,24 +227,63 @@ namespace Tlumach.Base
             }
         }
 
-        // todo: expand the method with i18n support for choosing between one, two, few, and other
-        private static string OrdinalCategory(decimal n, CultureInfo culture)
+        /// <summary>
+        /// Finds the branch of an exact match ('=N') for the value. The keys are compared as numbers, so "=1" matches 1, 1.0, and 1.00.
+        /// </summary>
+        private static bool TryGetExactMatch(Dictionary<string, string> options, decimal n, out string text)
         {
-            // For now: English-like logic.
-            int i = (int)n;
-            int mod10 = i % 10;
-            int mod100 = i % 100;
+            foreach (KeyValuePair<string, string> option in options)
+            {
+                if (option.Key.Length > 1 && option.Key[0] == '='
+                    && decimal.TryParse(option.Key.Substring(1), NumberStyles.Number, CultureInfo.InvariantCulture, out decimal exact)
+                    && exact == n)
+                {
+                    text = option.Value;
+                    return true;
+                }
+            }
 
-            if (mod10 == 1 && mod100 != 11)
-                return "one"; // 1st, 21st
+            text = string.Empty;
+            return false;
+        }
 
-            if (mod10 == 2 && mod100 != 12)
-                return "two"; // 2nd, 22nd
+        /// <summary>
+        /// Replaces '#' in the text of a branch with the number. A '#' inside a nested argument (e.g., a nested plural, whose '#' is its own number) and a quoted '#' (written as '#' between apostrophes) are kept.
+        /// </summary>
+        private static string ReplaceNumberSign(string template, string number)
+        {
+            if (template.IndexOf('#') < 0)
+                return template;
 
-            if (mod10 == 3 && mod100 != 13)
-                return "few"; // 3rd, 23rd
+            StringBuilder builder = new(template.Length + number.Length);
+            int depth = 0;
+            for (int i = 0; i < template.Length; i++)
+            {
+                char c = template[i];
+                if (c == Utils.C_SINGLE_QUOTE && i + 1 < template.Length && (template[i + 1] == '#' || template[i + 1] == '{' || template[i + 1] == '}' || template[i + 1] == '|'))
+                {
+                    // A quoted literal: copy it up to the closing apostrophe as it is; the text processor unquotes it later
+                    int end = template.IndexOf(Utils.C_SINGLE_QUOTE, i + 1);
+                    if (end < 0)
+                        end = template.Length - 1;
+                    builder.Append(template, i, end - i + 1);
+                    i = end;
+                    continue;
+                }
 
-            return "other";                               // 4th, 11th, 12th, 13th, etc.
+                if (c == '{')
+                    depth++;
+                else
+                if (c == '}' && depth > 0)
+                    depth--;
+
+                if (c == '#' && depth == 0)
+                    builder.Append(number);
+                else
+                    builder.Append(c);
+            }
+
+            return builder.ToString();
         }
 
         // ---------- date ----------
@@ -442,7 +486,7 @@ namespace Tlumach.Base
                 return true;
 
             // 2. language-only fallback (e.g., "de")
-            if (MediumDatePatterns.TryGetValue(culture.TwoLetterISOLanguageName, out pattern))
+            if (MediumDatePatterns.TryGetValue(LanguageTags.GetLanguage(culture), out pattern))
                 return true;
 
             // 3. not found
@@ -679,7 +723,7 @@ namespace Tlumach.Base
             if (MediumTimePatterns.TryGetValue(culture.Name, out pattern))
                 return true;
 
-            if (MediumTimePatterns.TryGetValue(culture.TwoLetterISOLanguageName, out pattern))
+            if (MediumTimePatterns.TryGetValue(LanguageTags.GetLanguage(culture), out pattern))
                 return true;
 
             pattern = string.Empty;
@@ -925,7 +969,7 @@ namespace Tlumach.Base
         {
             // Replace '#' with (n - offset) using culture
             var number = n - offset;
-            var replaced = template.Replace("#", number.ToString(culture));
+            var replaced = ReplaceNumberSign(template, number.ToString(culture));
 
             return RenderPlaceholderText(replaced, ref placeholderIndex, getPlaceholderValueFunc);
         }
@@ -1063,17 +1107,6 @@ namespace Tlumach.Base
                     n = dv; return true;
                 default: return false;
             }
-        }
-
-        private static string SimplePluralCategory(decimal num, CultureInfo? culture)
-        {
-            return num switch
-            {
-                0 => "zero",
-                1 => "one",
-                2 => "two",
-                _ => "other",
-            };
         }
 
         private sealed class Reader

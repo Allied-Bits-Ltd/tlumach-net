@@ -12,6 +12,8 @@
   href: placeholders.md
 - name: Generator
   href: generator.md
+- name: Structured Logging
+  href: logging.md
 - name: Validation of Translations
   href: validation.md
 - name: Language management

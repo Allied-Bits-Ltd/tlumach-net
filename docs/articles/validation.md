@@ -58,6 +58,30 @@ return report.ErrorCount == 0 ? 0 : 1;
 
 <xref:Tlumach.Validation.TranslationValidator.ValidateConfiguration*> validates one configuration without a project. <xref:Tlumach.Validation.ValidationReportWriter> writes a report as text.
 
+### Checking Translations in a Unit Test
+
+A unit test of the application can validate the translations in its source directory and fail when a translation differs from the default file: a placeholder that a translation adds or drops (TLUMACHVAL014), a key that a translation lacks (TLUMACHVAL012), and a key that only a translation has (TLUMACHVAL007). Only the path of the configuration file is needed; the names in the configuration are resolved against the directory of the project:
+
+```csharp
+using Tlumach.Validation;
+
+[Fact]
+public void TranslationsMatchTheDefaultFile()
+{
+    string projectDirectory = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "MyServer"));
+    string configuration = Path.Combine(projectDirectory, "Localization", "Strings.arbcfg");
+
+    ConfigurationValidationReport report = TranslationValidator.ValidateConfiguration(configuration, isGeneratorInput: true, projectDirectory);
+
+    string[] codes = [ValidationCodes.PlaceholderMismatch, ValidationCodes.KeyMissingFromTranslation, ValidationCodes.KeyNotInDefault];
+    List<ValidationMessage> problems = report.Messages.Where(m => m.Severity == ValidationSeverity.Error || codes.Contains(m.Code)).ToList();
+
+    Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems));
+}
+```
+
+`ValidationMessage.ToString()` gives the file, the line, the code, and the text of the message. The validation works in the globalization-invariant mode of .NET too: without culture data, any name in the form of a culture name (`de`, `de-AT`, `zh-Hans`) is accepted as a locale.
+
 ## Which Files Are Checked
 
 Every file of the project that has the extension of a configuration file (`.cfg`, `.jsoncfg`, `.arbcfg`, `.tomlcfg`, `.resxcfg`, `.xlfcfg`, `.xmlcfg`) is a candidate. A configuration included as `AdditionalFiles` is processed by the generator, and the generator's requirements are checked for it too. Another file is used only when it is a Tlumach configuration with a default file; otherwise it is ignored, because `.cfg` is a common extension.
@@ -86,6 +110,7 @@ For each configuration, the following translation files are checked:
 | TLUMACHVAL011 | Error | No parser reads the extension of a file named in the configuration. |
 | TLUMACHVAL012 | Info | A translation lacks keys of the default file; the texts of the basic culture or of the default file are shown for them. |
 | TLUMACHVAL013 | Warning | An embedded ResX file cannot be read by the translation manager (see below). |
+| TLUMACHVAL014 | Warning | The placeholders of a translated text differ from those of the default text: the translation adds a placeholder (which could show a value that the default text never shows) or lacks one. The order of the placeholders does not matter, a placeholder may be used more than once, and the format and the alignment of a .NET placeholder (`{Elapsed:0.00}`) are not compared. In the `Arb` modes, the placeholders in the branches of `plural`, `selectordinal`, and `select` arguments are compared too. |
 
 ## ResX Files Embedded as Resources
 

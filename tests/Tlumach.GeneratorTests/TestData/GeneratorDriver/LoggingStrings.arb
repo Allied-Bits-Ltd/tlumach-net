@@ -1,0 +1,10 @@
+{
+    "@@locale": "en",
+    "started": "Started on port {Port}",
+    "@started": {
+        "x-log-level": "Information",
+        "x-log-event-id": 1,
+        "placeholders": { "Port": { "type": "int" } }
+    },
+    "title": "Title"
+}

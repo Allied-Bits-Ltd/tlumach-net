@@ -42,6 +42,10 @@ public abstract class BaseKeyValueWriter : BaseWriter
             WriteKeyValueLine(TranslationConfiguration.KEY_STRING_ACCESSORS_CLASS, config.StringAccessorsClass!, sb);
         if (!string.IsNullOrEmpty(config.StringAccessorsCulture))
             WriteKeyValueLine(TranslationConfiguration.KEY_STRING_ACCESSORS_CULTURE, config.StringAccessorsCulture!, sb);
+        if (config.CreateLoggerMethods)
+            WriteKeyValueLine(TranslationConfiguration.KEY_CREATE_LOGGER_METHODS, "true", sb);
+        if (!string.IsNullOrEmpty(config.LoggerMethodsClass))
+            WriteKeyValueLine(TranslationConfiguration.KEY_LOGGER_METHODS_CLASS, config.LoggerMethodsClass!, sb);
 
         if (config.TextProcessingMode.HasValue)
             WriteKeyValueLine(TranslationConfiguration.KEY_TEXT_PROCESSING_MODE, config.TextProcessingMode.ToString() ?? string.Empty, sb);

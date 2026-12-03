@@ -49,6 +49,7 @@ public class TranslationEntry
     private string? _text;
     private string? _escapedText;
     private string? _reference;
+    private Dictionary<string, string>? _customProperties;
 
     /// <summary>
     /// Gets a static instance that represents an empty entry.
@@ -167,6 +168,13 @@ public class TranslationEntry
     /// </summary>
     public List<Placeholder>? Placeholders { get; private set; }
 
+    /// <summary>
+    /// Gets the custom properties of the entry, by their names, or <see langword="null"/> when the entry has none.
+    /// <para>The ARB parser stores here the properties of the metadata of a key (the "@key" object) whose names start with "x-", such as the logging metadata used by the generator
+    /// (<c>x-log-level</c>, <c>x-log-event-id</c>, <c>x-log-event-name</c>, and <c>x-log-exception</c>). A string is stored as it is, a number or a boolean as it is written in the file.</para>
+    /// </summary>
+    public IReadOnlyDictionary<string, string>? CustomProperties => _customProperties;
+
     public KeyLocation? KeyLocated { get; }
 
     static TranslationEntry()
@@ -198,6 +206,16 @@ public class TranslationEntry
         EscapedText = escapedText;
         Reference = reference;
         KeyLocated = keyLocation;
+    }
+
+    /// <summary>
+    /// Sets a custom property of the entry (see <see cref="CustomProperties"/>).
+    /// </summary>
+    /// <param name="name">The name of the property. Names are compared ignoring case.</param>
+    /// <param name="value">The value of the property.</param>
+    public void SetCustomProperty(string name, string value)
+    {
+        (_customProperties ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase))[name] = value;
     }
 
     public void AddPlaceholder(Placeholder placeholder)
@@ -1248,6 +1266,9 @@ public class TranslationEntry
                     if (!string.IsNullOrEmpty(placeholder!.Format))
                         return Utils.FormatArbNumber(ref placeholderIndex, value, nestedProcessor, /*getParamValueFunc, */placeholder, tail, culture);
                     else
+                    if (tail.Length > 0)
+                        return Utils.FormatArbUnknownPlaceholder(ref placeholderIndex, value, nestedProcessor, tail, culture); // an ICU argument, such as {count, plural, ...}
+                    else
                         return Utils.ToText(value, culture);
                 }
                 else
@@ -1596,6 +1617,178 @@ public class TranslationEntry
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Returns the names of the placeholders of the text as they are written in it (e.g., "Remote" for <c>{Remote}</c>, "0" for <c>{0}</c>, "count" for <c>{count, plural, ...}</c>), each name once,
+    /// in the order of the first appearance.
+    /// <para>In the Arb modes, with <paramref name="includeNested"/>, the placeholders in the branches of the ICU <c>plural</c>, <c>selectordinal</c>, and <c>select</c> arguments are included too.
+    /// In the Apple mode, the names are those of the parameters of the generated <c>Filled</c> methods ("arg0", "arg1", ..., and the names of the substitution tokens). In the other modes,
+    /// a text has no placeholders, and the list is empty.</para>
+    /// </summary>
+    /// <param name="inputText">The text, usually <see cref="EscapedText"/> or, when that is empty, <see cref="Text"/>.</param>
+    /// <param name="textProcessingMode">The text processing mode.</param>
+    /// <param name="includeNested">Whether the placeholders in the branches of ICU arguments are included.</param>
+    /// <returns>The names.</returns>
+    public IList<string> CollectPlaceholderNames(string inputText, TextFormat textProcessingMode, bool includeNested = true)
+    {
+        List<string> result = [];
+        if (string.IsNullOrEmpty(inputText))
+            return result;
+
+        if (textProcessingMode == TextFormat.Apple)
+        {
+            foreach ((string name, _) in CollectPlaceholders(inputText, textProcessingMode))
+                result.Add(name);
+
+            return result;
+        }
+
+        HashSet<string> seen = new(StringComparer.Ordinal);
+        foreach ((string name, string tail) in CollectPlaceholderTokens(inputText, textProcessingMode))
+        {
+            if (seen.Add(name))
+                result.Add(name);
+
+            if (includeNested && tail.Length > 0 && (textProcessingMode == TextFormat.Arb || textProcessingMode == TextFormat.ArbNoEscaping))
+                CollectNestedPlaceholderNames(tail, textProcessingMode, seen, result);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Returns the placeholders of the text at its top level, in the order in which they appear (a placeholder used twice is returned twice): the name as written in the text and the tail
+    /// that follows the name (e.g., ":0.00" or ",-7" in the DotNet mode, ", plural, ..." in the Arb modes). Placeholders without a name (<c>{}</c>) and the literals of the Arb modes
+    /// (<c>{@literal}</c>) are skipped.
+    /// </summary>
+    /// <param name="inputText">The text.</param>
+    /// <param name="textProcessingMode">The text processing mode; only DotNet, Arb, and ArbNoEscaping have placeholders in braces.</param>
+    /// <returns>The placeholders.</returns>
+    internal static List<(string Name, string Tail)> CollectPlaceholderTokens(string inputText, TextFormat textProcessingMode)
+    {
+        List<(string Name, string Tail)> result = [];
+
+        if (textProcessingMode != TextFormat.DotNet && textProcessingMode != TextFormat.Arb && textProcessingMode != TextFormat.ArbNoEscaping)
+            return result;
+
+        int pointer = 0;
+        bool inQuotes = false;
+
+        while (pointer < inputText.Length)
+        {
+            char c = inputText[pointer];
+
+            // .NET backslash escapes: an escaped character is never the start of a placeholder
+            if (textProcessingMode == TextFormat.DotNet && c == Utils.C_BACKSLASH)
+            {
+                pointer += 2;
+                continue;
+            }
+
+            // Arb single-quote escaping, as in InternalProcessTemplatedText
+            if (textProcessingMode == TextFormat.Arb && c == Utils.C_SINGLE_QUOTE)
+            {
+                pointer++;
+                if (pointer < inputText.Length && inputText[pointer] == Utils.C_SINGLE_QUOTE)
+                {
+                    pointer++;
+                    continue;
+                }
+
+                inQuotes = !inQuotes;
+                continue;
+            }
+
+            if (c != '{' || inQuotes)
+            {
+                pointer++;
+                continue;
+            }
+
+            pointer++;
+            if (pointer >= inputText.Length)
+                break;
+
+            // {{ is an escaped brace in the DotNet mode
+            if (textProcessingMode == TextFormat.DotNet && inputText[pointer] == '{')
+            {
+                pointer++;
+                continue;
+            }
+
+            int start = pointer;
+            int depth = 1;
+            while (pointer < inputText.Length && depth > 0)
+            {
+                if (inputText[pointer] == '}')
+                    depth--;
+                else
+                if (inputText[pointer] == '{')
+                    depth++;
+                pointer++;
+            }
+
+            if (depth != 0)
+                break;
+
+            string content = inputText.Substring(start, pointer - start - 1);
+            if (content.Length == 0 || content[0] == '@')
+                continue;
+
+            int nameEnd = 0;
+            while (nameEnd < content.Length && (char.IsLetterOrDigit(content[nameEnd]) || content[nameEnd] == '_'))
+                nameEnd++;
+
+            if (nameEnd == 0)
+                continue;
+
+            result.Add((content.Substring(0, nameEnd), content.Substring(nameEnd)));
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Collects the names of the placeholders in the branches of an ICU argument, given the tail of the argument (e.g., ", plural, one{# file of {owner}} other{# files of {owner}}").
+    /// </summary>
+    private static void CollectNestedPlaceholderNames(string tail, TextFormat textProcessingMode, HashSet<string> seen, List<string> result)
+    {
+        int pointer = 0;
+        while (pointer < tail.Length)
+        {
+            if (tail[pointer] != '{')
+            {
+                pointer++;
+                continue;
+            }
+
+            int start = pointer + 1;
+            int depth = 1;
+            pointer++;
+            while (pointer < tail.Length && depth > 0)
+            {
+                if (tail[pointer] == '}')
+                    depth--;
+                else
+                if (tail[pointer] == '{')
+                    depth++;
+                pointer++;
+            }
+
+            if (depth != 0)
+                return;
+
+            string branch = tail.Substring(start, pointer - start - 1);
+            foreach ((string name, string nestedTail) in CollectPlaceholderTokens(branch, textProcessingMode))
+            {
+                if (seen.Add(name))
+                    result.Add(name);
+
+                if (nestedTail.Length > 0)
+                    CollectNestedPlaceholderNames(nestedTail, textProcessingMode, seen, result);
+            }
+        }
     }
 
     private string MapArbType(string placeholderName)

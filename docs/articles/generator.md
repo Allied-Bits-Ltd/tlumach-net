@@ -54,7 +54,9 @@ has to be made visible to the compiler explicitly, because the NuGet package shi
 
 The property and the option of the configuration file are combined with a logical or: the configuration file can switch an option on, never off. The available properties are
 `TlumachGeneratorUsingNamespace`, `TlumachGeneratorExtraParsers`, `TlumachGeneratorDelayedUnitCreation`, `TlumachGeneratorCreateFilledMethods`, `TlumachGeneratorUseContextCulture`, `TlumachGeneratorCreateStringAccessors`,
-`TlumachGeneratorStringAccessorsClass`, `TlumachGeneratorStringAccessorsCulture`.
+`TlumachGeneratorStringAccessorsClass`, `TlumachGeneratorStringAccessorsCulture`, `TlumachGeneratorCreateLoggerMethods`, `TlumachGeneratorLoggerMethodsClass`.
+
+Setting `TlumachGeneratorCreateLoggerMethods` to `true` (or `createLoggerMethods` in the configuration file) makes Generator emit extension methods of `ILogger` for the keys that carry logging metadata. See [Structured Logging](logging.md).
 
 Setting `TlumachGeneratorUseContextCulture` to `true` makes the static constructor of the generated class set the <xref:Tlumach.TranslationManager.UseContextCulture> property of its `TranslationManager` instance to `true`, so the generated translation units read the ambient culture of the thread instead of the culture explicitly set on the manager.
 
@@ -85,6 +87,14 @@ For WinUI (and Uno Platform), UWP, and Avalonia, reference the integration packa
 ## Diagnostics
 
 When Generator fails to process a configuration file, it reports the error **TLUMACHGEN001** ("Failed while processing _file_: _message_") and generates no code for that configuration file. This happens, for example, when the configuration file cannot be loaded, when the default file referenced by it is missing or cannot be parsed, or when the configuration file does not contain the `generatedNamespace` or `generatedClass` setting. When the failure is a parse error with a known position, the diagnostic points to the file and the position of the error (in the default file or in the configuration file); otherwise, it points to the configuration file.
+
+When the [logger methods](logging.md) are requested, Generator also reports these diagnostics; the class itself is generated in any case:
+
+| Code | Severity | Meaning |
+|---|---|---|
+| TLUMACHGEN002 | Error | The logger methods are requested, but the compilation has no `Microsoft.Extensions.Logging.ILogger`. Reference the `Microsoft.Extensions.Logging.Abstractions` package. |
+| TLUMACHGEN003 | Error | The logging metadata of a key is not valid: an unknown `x-log-level`, an `x-log-event-id` that is not an integer, an `x-log-exception` that is not a boolean, or a key with logging metadata in the `Apple` text processing mode. The key gets no method. |
+| TLUMACHGEN004 | Warning | Two keys of one set use the same event id (other than 0). |
 
 Generator also validates the other translation files of each configuration: the files named in the `translations` section and the files that the translation manager finds by name next to the default file. It reports a missing or unparsable file, a text that cannot be formatted, and the other problems described in [Validation of Translations](validation.md) as **warnings** (TLUMACHVAL004 and the following codes), and the keys that a translation or the default file lacks as informational messages. These diagnostics do not stop the generation.
 

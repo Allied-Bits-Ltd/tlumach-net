@@ -38,6 +38,8 @@ createFilledMethods=true
 createStringAccessors=true
 stringAccessorsClass=Texts
 stringAccessorsCulture=manager
+createLoggerMethods=true
+loggerMethodsClass=StringsLogger
 
 [translations]
 de-AT=sample_de-AT.toml
@@ -62,6 +64,8 @@ Configuration files may contain entries in the root key and optionally, in the "
 * **createStringAccessors** - when set to "true", tells [Generator](generator.md) to generate a nested class with string accessors in the generated class and in every generated group class. The accessors are `public static string` properties, one per key, which is what the attributes that localize through a resource type and the name of a property require. See [Localization of Data Annotations](data-annotations.md). The option is ignored when `onlyDeclareKeys` is set, because there are then no translation units for the accessors to read.
 * **stringAccessorsClass** - the name of the class generated because of `createStringAccessors`. The default is "Texts". Change it if a key or a group of your translation is named "Texts"; Generator reports such a conflict as a compiler warning and leaves the accessors of that class out.
 * **stringAccessorsCulture** - the culture that the accessors generated because of `createStringAccessors` read. The default, "manager", reads <xref:Tlumach.TranslationManager>.CurrentCulture, which is a single value for the whole process. Set it to "ambient" to read `CultureInfo.CurrentCulture` instead, which is what a web application that localizes requests needs.
+* **createLoggerMethods** - when set to "true", tells [Generator](generator.md) to generate a class with extension methods of `Microsoft.Extensions.Logging.ILogger`, one per key of the default file that has logging metadata (`x-log-level` and the other properties described in [Structured Logging](logging.md)). The methods write structured log messages, whose text is translated to the current culture of the translation manager and whose `{OriginalFormat}` is the text of the default file. The project must reference the `Microsoft.Extensions.Logging.Abstractions` package. The MSBuild property `TlumachGeneratorCreateLoggerMethods` does the same.
+* **loggerMethodsClass** - the name of the class generated because of `createLoggerMethods`. The default is the name of the generated class followed by "Logger" (e.g., "StringsLogger"). The MSBuild property `TlumachGeneratorLoggerMethodsClass` does the same.
 * **translations** - an optional **section** which includes references to [locale-specific files](glossary.md). Like in `defaultFile`, the references may include a relative path. The keys of the references under the `translations` section may be locale names or language codes as described in the [Files and Formats](files-formats.md) topic.
 
 ## Inclusion in Translation Projects

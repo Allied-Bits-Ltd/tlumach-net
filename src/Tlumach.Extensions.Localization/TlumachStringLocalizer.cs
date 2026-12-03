@@ -164,6 +164,23 @@ namespace Tlumach.Extensions.Localization
 
                 CultureInfo parent = culture.Parent;
 
+                // In the globalization-invariant mode, the parent of every culture is the invariant culture; the shorter prefix of the name takes its place (e.g., "de" for "de-AT")
+                if (parent.Name.Length == 0)
+                {
+                    IList<string> names = LanguageTags.GetFallbackNames(culture);
+                    if (names.Count > 1)
+                    {
+                        try
+                        {
+                            parent = new CultureInfo(names[1]);
+                        }
+                        catch (CultureNotFoundException)
+                        {
+                            // Keep the invariant culture
+                        }
+                    }
+                }
+
                 // A culture is its own parent once the chain ends, which is where the loop has to stop.
                 culture = parent.Name.Equals(culture.Name, StringComparison.Ordinal) ? null : parent;
             }

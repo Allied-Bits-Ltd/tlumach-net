@@ -1,0 +1,43 @@
+{
+    "@@locale": "en",
+    "Kmip_HandshakeFailed": "KMIP TLS handshake from {Remote} failed: {Reason}",
+    "@Kmip_HandshakeFailed": {
+        "description": "A TLS handshake of a KMIP client has failed.",
+        "x-log-level": "Warning",
+        "x-log-event-id": 3005,
+        "x-log-event-name": "KmipHandshakeFailed",
+        "x-log-exception": true,
+        "placeholders": { "Remote": { "type": "String" }, "Reason": { "type": "String" } }
+    },
+    "ServiceStarted": "The service has started",
+    "@ServiceStarted": {
+        "x-log-level": "information",
+        "x-log-event-id": 1000
+    },
+    "RequestTook": "Request {Id} took {Elapsed:0.00} ms [{Severity,-7}]",
+    "@RequestTook": {
+        "x-log-level": "Debug",
+        "x-log-event-id": 1001,
+        "placeholders": { "Id": { "type": "int" } }
+    },
+    "Escaped": "Braces {{literal}} and {Value}",
+    "@Escaped": {
+        "x-log-level": "Trace",
+        "x-log-event-id": "1002"
+    },
+    "Positional": "Positional {0} and {1}, again {0}",
+    "@Positional": {
+        "x-log-level": "Error",
+        "x-log-event-id": 1003
+    },
+    "Keyword": "Class {class} of {logger}",
+    "@Keyword": {
+        "x-log-level": "Critical",
+        "x-log-event-id": 1004,
+        "x-log-exception": false
+    },
+    "NotLogged": "Not a log message: {Name}",
+    "@NotLogged": {
+        "description": "A text that is not a log message."
+    }
+}

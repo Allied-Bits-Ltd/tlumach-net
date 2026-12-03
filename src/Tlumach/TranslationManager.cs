@@ -323,44 +323,49 @@ public class TranslationManager : BaseTranslationManager, IDisposable
         GC.SuppressFinalize(this);
     }
 
+    /// <summary>
+    /// Finds the basic culture of a culture: the specific culture of its language (e.g., "de-DE" for "de-AT" and for "de").
+    /// <para>The language is derived from the name of the culture (see <see cref="LanguageTags.GetLanguage(CultureInfo)"/>). In the globalization-invariant mode, where .NET has no data to map a language to its
+    /// specific culture, the basic culture is the neutral culture of the language (e.g., "de" for "de-AT"); the translation of that culture is the language-level file.</para>
+    /// </summary>
+    /// <param name="culture">The culture.</param>
+    /// <returns>The basic culture, or <see langword="null"/> when there is none or it is the culture itself.</returns>
     private static CultureInfo? FindBasicCulture(CultureInfo culture)
     {
-        CultureInfo? neutral = null;
-
-        if (culture.IsNeutralCulture)
-        {
-            neutral = culture;
-        }
-        else
-        {
-            string cultureName = culture.Name;
-            if (cultureName.Length > 2 && cultureName[2] == '-')
-            {
-                try
-                {
-                    neutral = new CultureInfo(cultureName.Substring(0, 2));
-                }
-                catch (CultureNotFoundException)
-                {
-                    // ignore the not found exception - that's ok for us
-                }
-            }
-        }
-
-        if (neutral is null)
+        string language = LanguageTags.GetLanguage(culture);
+        if (language.Length == 0)
             return null;
 
         CultureInfo? basic = null;
         try
         {
-            basic = CultureInfo.CreateSpecificCulture(neutral.Name);
-            if (basic.Name.Equals(culture.Name, StringComparison.OrdinalIgnoreCase))
-                return null;
+            basic = CultureInfo.CreateSpecificCulture(language);
         }
         catch (CultureNotFoundException)
         {
             // ignore the not found exception - that's ok for us
         }
+        catch (ArgumentException)
+        {
+            // ignore - the language is not a valid culture name
+        }
+
+        // In the invariant mode, CreateSpecificCulture returns the invariant culture
+        if (basic is null || basic.Name.Length == 0)
+        {
+            try
+            {
+                basic = new CultureInfo(language);
+            }
+            catch (CultureNotFoundException)
+            {
+                // In the invariant mode with PredefinedCulturesOnly, no culture other than the invariant one can be created
+                return null;
+            }
+        }
+
+        if (basic.Name.Equals(culture.Name, StringComparison.OrdinalIgnoreCase))
+            return null;
 
         return basic;
     }
@@ -370,6 +375,9 @@ public class TranslationManager : BaseTranslationManager, IDisposable
     /// </summary>
     /// <param name="fileNames">The list of names obtained from <see cref="ListTranslationFiles"/>.</param>
     /// <returns>The list of<see cref="System.Globalization.CultureInfo"/>.</returns>
+    /// <remarks>In the globalization-invariant mode of .NET, cultures other than the invariant one can be created only when <c>PredefinedCulturesOnly</c> is <see langword="false"/>; with the default
+    /// setting of that mode, every name fails with <see cref="CultureNotFoundException"/>, and the file is skipped. The cultures created in that mode carry only their names, and a neutral culture
+    /// (e.g., "de") is not turned into a specific one.</remarks>
     public static IList<CultureInfo> ListCultures(IList<string> fileNames)
     {
         if (fileNames is null)
@@ -403,9 +411,14 @@ public class TranslationManager : BaseTranslationManager, IDisposable
                     // If it is neutral (no region specified),
                     // we use CreateSpecificCulture method to obtain a culture for the default region.
                     // The mapping to default regions is hardcoded into .NET for all neutral cultures.
+                    // In the globalization-invariant mode, CreateSpecificCulture returns the invariant culture; the culture of the name is kept then.
                     cultureInfo = new CultureInfo(cultureName);
                     if (cultureInfo.IsNeutralCulture)
-                        cultureInfo = CultureInfo.CreateSpecificCulture(cultureName);
+                    {
+                        CultureInfo specific = CultureInfo.CreateSpecificCulture(cultureName);
+                        if (specific.Name.Length > 0)
+                            cultureInfo = specific;
+                    }
 
                     result.Add(cultureInfo);
                 }
