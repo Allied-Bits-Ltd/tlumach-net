@@ -26,10 +26,11 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          # The test projects target .NET 9 and .NET 10
+          # The test projects target .NET 9, .NET 10, and .NET 11
           dotnet-version: |
             9.0.x
             10.0.x
+            11.0.x
           
       - name: Build
         run: dotnet build src/Tlumach.Main.sln
@@ -143,6 +144,7 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Install the MAUI workload
         run: dotnet workload install maui

@@ -2,14 +2,14 @@
 
 ## Integration with Windows Forms
 
-Tlumach supports Windows Forms applications on .NET Framework 4.7.2 and later, .NET 9, and .NET 10 through the _Tlumach.WinForms_ assembly. It offers two ways to localize the UI, which can be combined:
+Tlumach supports Windows Forms applications on .NET Framework 4.7.2 and later, .NET 9, .NET 10, and .NET 11 through the _Tlumach.WinForms_ assembly. It offers two ways to localize the UI, which can be combined:
 
 * the **TranslationProvider** component, which you place on a form in the Visual Studio Designer and which adds the translation key properties to controls, menu and toolbar items, and list view column headers;
 * the **BindTranslation** extension methods, which bind properties of controls to [generated translation units](glossary.md#GeneratedUnit) in code.
 
 In both cases, the texts are updated when the current language is switched, even if the language is switched in a background thread.
 
-Windows Forms applications that target .NET 8 are not supported by _Tlumach.WinForms_: the package has no `net8.0-windows` assets, so target .NET 9, .NET 10, or .NET Framework 4.7.2 or later.
+Windows Forms applications that target .NET 8 are not supported by _Tlumach.WinForms_: the package has no `net8.0-windows` assets, so target .NET 9, .NET 10, .NET 11, or .NET Framework 4.7.2 or later.
 
 **1. Add Tlumach to your project**:
 

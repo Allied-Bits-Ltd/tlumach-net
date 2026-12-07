@@ -28,6 +28,9 @@
             <group targetFramework="net10.0-windows7.0">
                 <dependency id="AlliedBits.Tlumach" version="[$version$]" exclude="Build" />
             </group>
+            <group targetFramework="net11.0-windows7.0">
+                <dependency id="AlliedBits.Tlumach" version="[$version$]" exclude="Build" />
+            </group>
         </dependencies>
     </metadata>
     <files>
@@ -45,5 +48,9 @@
         <!-- net10.0-windows7.0 -->
         <file src="src\Tlumach.WinForms\bin\Release\net10.0-windows\Tlumach.WinForms.dll" target="lib\net10.0-windows7.0" />
         <file src="src\Tlumach.WinForms\bin\Release\net10.0-windows\Tlumach.WinForms.xml" target="lib\net10.0-windows7.0" />
+
+        <!-- net11.0-windows7.0 -->
+        <file src="src\Tlumach.WinForms\bin\Release\net11.0-windows\Tlumach.WinForms.dll" target="lib\net11.0-windows7.0" />
+        <file src="src\Tlumach.WinForms\bin\Release\net11.0-windows\Tlumach.WinForms.xml" target="lib\net11.0-windows7.0" />
     </files>
 </package>

@@ -6,7 +6,7 @@ Tlumach provides translations to [Handlebars.Net](https://github.com/Handlebars-
 with the key of a translation and the values of its placeholders, and gets the text in the language of the render. Renders in different languages can run at the same time. This article sets the
 integration up step by step, using the sample `samples/Tlumach.Sample.HandlebarsNet` as the example. The details are in [Template Engines](template-engines.md), which also covers Scriban and Fluid.
 
-The integration is in the `Tlumach.HandlebarsNet` assembly (.NET 9 and .NET 10), namespace `Tlumach.HandlebarsNet`, which is shipped as the separate package `AlliedBits.Tlumach.HandlebarsNet`. The
+The integration is in the `Tlumach.HandlebarsNet` assembly (.NET 9, .NET 10, and .NET 11), namespace `Tlumach.HandlebarsNet`, which is shipped as the separate package `AlliedBits.Tlumach.HandlebarsNet`. The
 package requires Handlebars.Net 2.1.0 or later within 2.x and brings `Handlebars.Net` and the core `AlliedBits.Tlumach` package with it. Handlebars.Net compiles templates at run time and reads models
 through reflection, so it is not suitable for NativeAOT applications.
 

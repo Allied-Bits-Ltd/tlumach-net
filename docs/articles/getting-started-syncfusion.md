@@ -7,7 +7,7 @@ button of the date picker, and about 3,000 more. Tlumach provides these texts fr
 text for every key that the translation lacks. This article sets the integration up step by step in a Blazor Web App with Interactive Server rendering, using the sample
 `samples/Tlumach.Sample.Syncfusion` as the example. The details are in [Localization of Syncfusion Blazor](component-suites-syncfusion.md).
 
-The integration is in the `Tlumach.Syncfusion.Blazor` assembly (.NET 9 and .NET 10), namespace `Tlumach.Syncfusion.Blazor`, which is shipped as the separate package
+The integration is in the `Tlumach.Syncfusion.Blazor` assembly (.NET 9, .NET 10, and .NET 11), namespace `Tlumach.Syncfusion.Blazor`, which is shipped as the separate package
 `AlliedBits.Tlumach.Syncfusion.Blazor`. The package requires `Syncfusion.Blazor.Core` 29.1.33 or later and brings `Syncfusion.Blazor.Core`, `AlliedBits.Tlumach.Blazor`, and the core
 `AlliedBits.Tlumach` package with it. It builds on [Tlumach.Blazor](getting-started-blazor.md), whose per-user culture it follows; this article assumes that you know the basics of Tlumach.Blazor.
 

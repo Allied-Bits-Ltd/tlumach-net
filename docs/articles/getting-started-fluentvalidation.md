@@ -7,7 +7,7 @@ error codes, the messages and the display names of individual rules, and the dis
 This article sets the integration up step by step, using the sample `samples/Tlumach.Sample.FluentValidation` as the example. The details of every feature are in
 [Localization of FluentValidation](fluent-validation.md).
 
-The integration is in the `Tlumach.FluentValidation` assembly (.NET 9 and .NET 10), namespace `Tlumach.FluentValidation`, which is shipped as the separate package `AlliedBits.Tlumach.FluentValidation`.
+The integration is in the `Tlumach.FluentValidation` assembly (.NET 9, .NET 10, and .NET 11), namespace `Tlumach.FluentValidation`, which is shipped as the separate package `AlliedBits.Tlumach.FluentValidation`.
 The package requires FluentValidation 12 and brings `FluentValidation` and the core `AlliedBits.Tlumach` package with it.
 
 ### 1. Add Tlumach to your project

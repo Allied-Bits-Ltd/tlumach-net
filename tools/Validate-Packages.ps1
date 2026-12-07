@@ -50,7 +50,8 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
-$Net = @('net9.0', 'net10.0')
+$Net = @('net9.0', 'net10.0', 'net11.0')
+$MauiNet = @('net10.0', 'net11.0')
 $Core = 'AlliedBits.Tlumach'
 
 # Package ID -> lib folders with their assemblies, and the AlliedBits.Tlumach.* packages that the package depends on
@@ -58,20 +59,21 @@ $Expected = [ordered]@{
     'AlliedBits.Tlumach'                         = @{ Deps = @(); Lib = @{
             'netstandard2.0' = @('Tlumach.Base', 'Tlumach')
             'net9.0'         = @('Tlumach.Base', 'Tlumach', 'Tlumach.DataAnnotations')
-            'net10.0'        = @('Tlumach.Base', 'Tlumach', 'Tlumach.DataAnnotations') } }
+            'net10.0'        = @('Tlumach.Base', 'Tlumach', 'Tlumach.DataAnnotations')
+            'net11.0'        = @('Tlumach.Base', 'Tlumach', 'Tlumach.DataAnnotations') } }
     'AlliedBits.Tlumach.Extensions.Localization' = @{ Deps = @($Core); Lib = 'Tlumach.Extensions.Localization' }
     'AlliedBits.Tlumach.Web'                     = @{ Deps = @($Core); Lib = 'Tlumach.Web' }
     'AlliedBits.Tlumach.Blazor'                  = @{ Deps = @($Core, 'AlliedBits.Tlumach.Web', 'AlliedBits.Tlumach.Extensions.Localization'); Lib = 'Tlumach.Blazor' }
     'AlliedBits.Tlumach.AspNetCore'              = @{ Deps = @($Core, 'AlliedBits.Tlumach.Web', 'AlliedBits.Tlumach.Extensions.Localization')
-        Lib = @{ 'net9.0' = @('Tlumach.AspNetCore', 'Tlumach.AspNetCore.Mvc'); 'net10.0' = @('Tlumach.AspNetCore', 'Tlumach.AspNetCore.Mvc') } }
-    'AlliedBits.Tlumach.WPF'                     = @{ Deps = @($Core); Lib = 'Tlumach.WPF'; Tfms = @('net9.0-windows7.0', 'net10.0-windows7.0') }
-    'AlliedBits.Tlumach.WinForms'                = @{ Deps = @($Core); Lib = 'Tlumach.WinForms'; Tfms = @('net472', 'net9.0-windows7.0', 'net10.0-windows7.0') }
-    'AlliedBits.Tlumach.WinUI'                   = @{ Deps = @($Core); Lib = 'Tlumach.WinUI'; Tfms = @('net9.0', 'net10.0', 'net9.0-windows10.0.19041.0', 'net10.0-windows10.0.19041.0') }
-    'AlliedBits.Tlumach.MAUI'                    = @{ Deps = @($Core); Lib = 'Tlumach.MAUI'; Tfms = @($Net +
-            @(foreach ($n in $Net) { foreach ($p in 'android21.0', 'ios15.0', 'maccatalyst15.0', 'windows10.0.19041.0') { "$n-$p" } })) }
+        Lib = @{ 'net9.0' = @('Tlumach.AspNetCore', 'Tlumach.AspNetCore.Mvc'); 'net10.0' = @('Tlumach.AspNetCore', 'Tlumach.AspNetCore.Mvc'); 'net11.0' = @('Tlumach.AspNetCore', 'Tlumach.AspNetCore.Mvc') } }
+    'AlliedBits.Tlumach.WPF'                     = @{ Deps = @($Core); Lib = 'Tlumach.WPF'; Tfms = @('net9.0-windows7.0', 'net10.0-windows7.0', 'net11.0-windows7.0') }
+    'AlliedBits.Tlumach.WinForms'                = @{ Deps = @($Core); Lib = 'Tlumach.WinForms'; Tfms = @('net472', 'net9.0-windows7.0', 'net10.0-windows7.0', 'net11.0-windows7.0') }
+    'AlliedBits.Tlumach.WinUI'                   = @{ Deps = @($Core); Lib = 'Tlumach.WinUI'; Tfms = @('net9.0', 'net10.0', 'net11.0', 'net9.0-windows10.0.19041.0', 'net10.0-windows10.0.19041.0', 'net11.0-windows10.0.19041.0') }
+    'AlliedBits.Tlumach.MAUI'                    = @{ Deps = @($Core); Lib = 'Tlumach.MAUI'; Tfms = @($MauiNet +
+            @(foreach ($n in $MauiNet) { foreach ($p in 'android21.0', 'ios15.0', 'maccatalyst15.0', 'windows10.0.19041.0') { if ($n -eq 'net11.0' -and $p -eq 'android21.0') { $p = 'android24.0' }; "$n-$p" } })) }
     'AlliedBits.Tlumach.Avalonia'                = @{ Deps = @($Core); Lib = 'Tlumach.Avalonia' }
-    'AlliedBits.Tlumach.UWP'                     = @{ Deps = @($Core); Lib = 'Tlumach.UWP'; Tfms = @('net9.0-windows10.0.17763.0', 'net10.0-windows10.0.17763.0') }
-    'AlliedBits.Tlumach.Writers'                 = @{ Deps = @($Core); Lib = 'Tlumach.Writers'; Tfms = @('netstandard2.0', 'net9.0', 'net10.0') }
+    'AlliedBits.Tlumach.UWP'                     = @{ Deps = @($Core); Lib = 'Tlumach.UWP'; Tfms = @('net9.0-windows10.0.17763.0', 'net10.0-windows10.0.17763.0', 'net11.0-windows10.0.17763.0') }
+    'AlliedBits.Tlumach.Writers'                 = @{ Deps = @($Core); Lib = 'Tlumach.Writers'; Tfms = @('netstandard2.0', 'net9.0', 'net10.0', 'net11.0') }
     'AlliedBits.Tlumach.FluentValidation'        = @{ Deps = @($Core); Lib = 'Tlumach.FluentValidation' }
     'AlliedBits.Tlumach.Scriban'                 = @{ Deps = @($Core); Lib = 'Tlumach.Scriban' }
     'AlliedBits.Tlumach.Fluid'                   = @{ Deps = @($Core); Lib = 'Tlumach.Fluid' }
@@ -91,13 +93,15 @@ $ExternalDeps = @{
     'AlliedBits.Tlumach.Writers'                 = @{ '.NETStandard2.0' = $NetStandardDeps }
     'AlliedBits.Tlumach.Extensions.Localization' = @{
         'net9.0'  = @('Microsoft.Extensions.DependencyInjection.Abstractions 9.0.0', 'Microsoft.Extensions.Localization.Abstractions 9.0.0')
-        'net10.0' = @('Microsoft.Extensions.DependencyInjection.Abstractions 10.0.0', 'Microsoft.Extensions.Localization.Abstractions 10.0.0') }
-    'AlliedBits.Tlumach.Web'                     = @{ 'net9.0' = @('Microsoft.Extensions.DependencyInjection.Abstractions 9.0.0'); 'net10.0' = @('Microsoft.Extensions.DependencyInjection.Abstractions 10.0.0') }
+        'net10.0' = @('Microsoft.Extensions.DependencyInjection.Abstractions 10.0.0', 'Microsoft.Extensions.Localization.Abstractions 10.0.0')
+        'net11.0' = @('Microsoft.Extensions.DependencyInjection.Abstractions 11.0.0', 'Microsoft.Extensions.Localization.Abstractions 11.0.0') }
+    'AlliedBits.Tlumach.Web'                     = @{ 'net9.0' = @('Microsoft.Extensions.DependencyInjection.Abstractions 9.0.0'); 'net10.0' = @('Microsoft.Extensions.DependencyInjection.Abstractions 10.0.0'); 'net11.0' = @('Microsoft.Extensions.DependencyInjection.Abstractions 11.0.0') }
     'AlliedBits.Tlumach.FluentValidation'        = @{
         'net9.0'  = @('FluentValidation [12.0.0, 13.0.0)', 'Microsoft.Extensions.DependencyInjection.Abstractions 9.0.0')
-        'net10.0' = @('FluentValidation [12.0.0, 13.0.0)', 'Microsoft.Extensions.DependencyInjection.Abstractions 10.0.0') }
-    'AlliedBits.Tlumach.Blazor'                  = @{ 'net9.0' = @('Microsoft.AspNetCore.Components.Web 9.0.0'); 'net10.0' = @('Microsoft.AspNetCore.Components.Web 10.0.0') }
-    'AlliedBits.Tlumach.MAUI'                    = @{ 'net9.0*' = @('Microsoft.Maui.Controls 9.0.0'); 'net10.0*' = @('Microsoft.Maui.Controls 10.0.0') }
+        'net10.0' = @('FluentValidation [12.0.0, 13.0.0)', 'Microsoft.Extensions.DependencyInjection.Abstractions 10.0.0')
+        'net11.0' = @('FluentValidation [12.0.0, 13.0.0)', 'Microsoft.Extensions.DependencyInjection.Abstractions 11.0.0') }
+    'AlliedBits.Tlumach.Blazor'                  = @{ 'net9.0' = @('Microsoft.AspNetCore.Components.Web 9.0.0'); 'net10.0' = @('Microsoft.AspNetCore.Components.Web 10.0.0'); 'net11.0' = @('Microsoft.AspNetCore.Components.Web 11.0.0') }
+    'AlliedBits.Tlumach.MAUI'                    = @{ 'net10.0*' = @('Microsoft.Maui.Controls 10.0.0'); 'net11.0*' = @('Microsoft.Maui.Controls 11.0.0') }
     'AlliedBits.Tlumach.Avalonia'                = @{ 'net*' = @('Avalonia [11.0.0, 13.0.0)') }
     'AlliedBits.Tlumach.Scriban'                 = @{ 'net*' = @('Scriban [7.2.2, 8.0.0)') }
     'AlliedBits.Tlumach.Fluid'                   = @{ 'net*' = @('Fluid.Core [2.40.0, 3.0.0)') }
@@ -114,7 +118,7 @@ $CompilerProvided = @('netstandard', 'mscorlib', 'Microsoft.CodeAnalysis', 'Micr
 # The newest compiler version that the generator may be built against: the generator does not load in an older compiler (CS9057)
 $MaxCompilerVersion = [version] '4.8.0.0'
 
-# Expand the short forms: one assembly in the given (or the plain .NET 9 and .NET 10) lib folders
+# Expand the short forms: one assembly in the given (or the plain .NET 9, .NET 10, and .NET 11) lib folders
 foreach ($id in @($Expected.Keys)) {
     $e = $Expected[$id]
     if ($e.Lib -is [string]) {

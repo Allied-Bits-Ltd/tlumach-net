@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- The plain targets of Tlumach.MAUI and of MAUI itself run without a platform; the tests stand in for the UI thread with their own dispatcher -->
-    <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>

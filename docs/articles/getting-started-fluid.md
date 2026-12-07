@@ -6,7 +6,7 @@ Tlumach provides translations to [Fluid](https://github.com/sebastienros/fluid) 
 to the filter `t`, together with the values of its placeholders, and gets the text in the language of the render. Renders in different languages can run at the same time. This article sets the
 integration up step by step, using the sample `samples/Tlumach.Sample.Fluid` as the example. The details are in [Template Engines](template-engines.md), which also covers Scriban and Handlebars.Net.
 
-The integration is in the `Tlumach.Fluid` assembly (.NET 9 and .NET 10), namespace `Tlumach.Fluid`, which is shipped as the separate package `AlliedBits.Tlumach.Fluid`. The package requires
+The integration is in the `Tlumach.Fluid` assembly (.NET 9, .NET 10, and .NET 11), namespace `Tlumach.Fluid`, which is shipped as the separate package `AlliedBits.Tlumach.Fluid`. The package requires
 Fluid 2 (`Fluid.Core` 2.40.0 or later within 2.x; Fluid 3 is not supported yet) and brings `Fluid.Core` and the core `AlliedBits.Tlumach` package with it.
 
 ### 1. Add Tlumach to your project

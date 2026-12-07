@@ -10,7 +10,7 @@ This article is the reference. For a step-by-step introduction, read [Getting St
 
 ## Packages and assemblies
 
-The assemblies target .NET 9 and .NET 10 and ship no JavaScript or CSS files.
+The assemblies target .NET 9, .NET 10, and .NET 11 and ship no JavaScript or CSS files.
 
 | Assembly | Package | Contents |
 |---|---|---|

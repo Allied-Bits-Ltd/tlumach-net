@@ -7,7 +7,7 @@ about 150 more. Tlumach provides these texts from an ordinary translation, in th
 translation lacks. This article sets the integration up step by step in a Blazor Web App with Interactive Server rendering, using the sample `samples/Tlumach.Sample.MudBlazor` as the example. The
 details are in [Localization of MudBlazor](component-suites-mudblazor.md).
 
-The integration is in the `Tlumach.MudBlazor` assembly (.NET 9 and .NET 10), namespace `Tlumach.MudBlazor`, which is shipped as the separate package `AlliedBits.Tlumach.MudBlazor`. The package
+The integration is in the `Tlumach.MudBlazor` assembly (.NET 9, .NET 10, and .NET 11), namespace `Tlumach.MudBlazor`, which is shipped as the separate package `AlliedBits.Tlumach.MudBlazor`. The package
 requires MudBlazor 9 and brings `MudBlazor`, `AlliedBits.Tlumach.Blazor`, and the core `AlliedBits.Tlumach` package with it. It builds on [Tlumach.Blazor](getting-started-blazor.md), whose
 per-user culture it follows; this article assumes that you know the basics of Tlumach.Blazor.
 

@@ -1,9 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- The plain net9.0 and net10.0 targets are used by Uno Platform applications (which implement the WinUI API on non-Windows platforms).
+    <!-- The plain net9.0, net10.0, and net11.0 targets are used by Uno Platform applications (which implement the WinUI API on non-Windows platforms).
          The assembly does not use any WinUI types, so these targets need no reference to Windows App SDK or Uno. -->
-    <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
-    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net9.0-windows10.0.19041.0;net10.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks>net9.0;net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net9.0-windows10.0.19041.0;net10.0-windows10.0.19041.0;net11.0-windows10.0.19041.0</TargetFrameworks>
     <RootNamespace>Tlumach.WinUI</RootNamespace>
     <Nullable>enable</Nullable>
   </PropertyGroup>

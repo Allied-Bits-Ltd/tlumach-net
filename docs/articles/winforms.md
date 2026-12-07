@@ -13,7 +13,7 @@ This article is the reference. For a step-by-step introduction, read [Getting St
 
 ## Packages and target frameworks
 
-The `Tlumach.WinForms` assembly is in the `AlliedBits.Tlumach.WinForms` package, which brings the core `AlliedBits.Tlumach` package with it. It is built for .NET Framework 4.7.2, .NET 9 (`net9.0-windows`), and .NET 10 (`net10.0-windows`), so it can be used by applications that target .NET Framework 4.7.2 or later, .NET 9, or .NET 10. The package has no assets for .NET 8, so Windows Forms applications that target .NET 8 are not supported. The package does not depend on a framework package, because Windows Forms is a part of .NET Framework and of the Windows desktop shared framework of .NET.
+The `Tlumach.WinForms` assembly is in the `AlliedBits.Tlumach.WinForms` package, which brings the core `AlliedBits.Tlumach` package with it. It is built for .NET Framework 4.7.2, .NET 9 (`net9.0-windows`), .NET 10 (`net10.0-windows`), and .NET 11 (`net11.0-windows`), so it can be used by applications that target .NET Framework 4.7.2 or later, .NET 9, .NET 10, or .NET 11. The package has no assets for .NET 8, so Windows Forms applications that target .NET 8 are not supported. The package does not depend on a framework package, because Windows Forms is a part of .NET Framework and of the Windows desktop shared framework of .NET.
 
 ## Where the translations come from
 

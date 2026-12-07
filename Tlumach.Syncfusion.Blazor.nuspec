@@ -29,6 +29,11 @@
                 <dependency id="AlliedBits.Tlumach.Blazor" version="[$version$]" exclude="Build,Analyzers" />
                 <dependency id="Syncfusion.Blazor.Core" version="29.1.33" exclude="Build,Analyzers" />
             </group>
+            <group targetFramework="net11.0">
+                <dependency id="AlliedBits.Tlumach" version="[$version$]" exclude="Build" />
+                <dependency id="AlliedBits.Tlumach.Blazor" version="[$version$]" exclude="Build,Analyzers" />
+                <dependency id="Syncfusion.Blazor.Core" version="29.1.33" exclude="Build,Analyzers" />
+            </group>
         </dependencies>
     </metadata>
     <files>
@@ -42,5 +47,9 @@
         <!-- .NET 10.0 -->
         <file src="src\Tlumach.Syncfusion.Blazor\bin\Release\net10.0\Tlumach.Syncfusion.Blazor.dll" target="lib\net10.0" />
         <file src="src\Tlumach.Syncfusion.Blazor\bin\Release\net10.0\Tlumach.Syncfusion.Blazor.xml" target="lib\net10.0" />
+
+        <!-- .NET 11.0 -->
+        <file src="src\Tlumach.Syncfusion.Blazor\bin\Release\net11.0\Tlumach.Syncfusion.Blazor.dll" target="lib\net11.0" />
+        <file src="src\Tlumach.Syncfusion.Blazor\bin\Release\net11.0\Tlumach.Syncfusion.Blazor.xml" target="lib\net11.0" />
     </files>
 </package>

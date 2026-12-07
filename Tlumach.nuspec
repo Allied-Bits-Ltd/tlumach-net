@@ -25,6 +25,7 @@
             </group>
             <group targetFramework="net9.0" />
             <group targetFramework="net10.0" />
+            <group targetFramework="net11.0" />
         </dependencies>
     </metadata>
     <files>
@@ -65,5 +66,13 @@
         <file src="src\Tlumach\bin\Release\net10.0\Tlumach.xml" target="lib\net10.0" />
         <file src="src\Tlumach.DataAnnotations\bin\Release\net10.0\Tlumach.DataAnnotations.dll" target="lib\net10.0" />
         <file src="src\Tlumach.DataAnnotations\bin\Release\net10.0\Tlumach.DataAnnotations.xml" target="lib\net10.0" />
+
+        <!-- .NET 11.0 (also used by every platform-specific .NET 11.0 framework) -->
+        <file src="src\Tlumach.Base\bin\Release\net11.0\Tlumach.Base.dll" target="lib\net11.0" />
+        <file src="src\Tlumach.Base\bin\Release\net11.0\Tlumach.Base.xml" target="lib\net11.0" />
+        <file src="src\Tlumach\bin\Release\net11.0\Tlumach.dll" target="lib\net11.0" />
+        <file src="src\Tlumach\bin\Release\net11.0\Tlumach.xml" target="lib\net11.0" />
+        <file src="src\Tlumach.DataAnnotations\bin\Release\net11.0\Tlumach.DataAnnotations.dll" target="lib\net11.0" />
+        <file src="src\Tlumach.DataAnnotations\bin\Release\net11.0\Tlumach.DataAnnotations.xml" target="lib\net11.0" />
     </files>
 </package>

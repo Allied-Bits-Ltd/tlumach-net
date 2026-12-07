@@ -1,10 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net9.0;net10.0;net11.0</TargetFrameworks>
     <!-- The Microsoft packages of the version of the target framework, as an application on that framework would use -->
     <MicrosoftPackagesVersion>10.*</MicrosoftPackagesVersion>
     <MicrosoftPackagesVersion Condition="'$(TargetFramework)' == 'net9.0'">9.0.*</MicrosoftPackagesVersion>
+    <MicrosoftPackagesVersion Condition="'$(TargetFramework)' == 'net11.0'">11.*</MicrosoftPackagesVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>

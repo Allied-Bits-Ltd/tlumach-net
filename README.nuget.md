@@ -55,13 +55,14 @@ Up to version 1.12, this package contained all integrations. When upgrading from
 
 ## Supported platforms and frameworks
 
+* .NET 11.0 (a dedicated set of assemblies is provided)
 * .NET 10.0 (a dedicated set of assemblies is provided)
 * .NET 9.0 (a dedicated set of assemblies is provided)
 * Anything that loads .NET Standard 2.0 assemblies
 
 ...on any operating system capable of running .NET 9+ or loading .NET Standard 2.0 assemblies.
 
-The localized validation attributes (the `Tlumach.DataAnnotations` assembly) are available for .NET 9 and .NET 10 only; the .NET Standard 2.0 build does not include them.
+The localized validation attributes (the `Tlumach.DataAnnotations` assembly) are available for .NET 9, .NET 10, and .NET 11 only; the .NET Standard 2.0 build does not include them.
 
 ## Documentation
 

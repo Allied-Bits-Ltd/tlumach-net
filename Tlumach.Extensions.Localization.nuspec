@@ -29,6 +29,11 @@
                 <dependency id="Microsoft.Extensions.DependencyInjection.Abstractions" version="10.0.0" exclude="Build,Analyzers" />
                 <dependency id="Microsoft.Extensions.Localization.Abstractions" version="10.0.0" exclude="Build,Analyzers" />
             </group>
+            <group targetFramework="net11.0">
+                <dependency id="AlliedBits.Tlumach" version="[$version$]" exclude="Build" />
+                <dependency id="Microsoft.Extensions.DependencyInjection.Abstractions" version="11.0.0" exclude="Build,Analyzers" />
+                <dependency id="Microsoft.Extensions.Localization.Abstractions" version="11.0.0" exclude="Build,Analyzers" />
+            </group>
         </dependencies>
     </metadata>
     <files>
@@ -42,5 +47,9 @@
         <!-- net10.0 -->
         <file src="src\Tlumach.Extensions.Localization\bin\Release\net10.0\Tlumach.Extensions.Localization.dll" target="lib\net10.0" />
         <file src="src\Tlumach.Extensions.Localization\bin\Release\net10.0\Tlumach.Extensions.Localization.xml" target="lib\net10.0" />
+
+        <!-- net11.0 -->
+        <file src="src\Tlumach.Extensions.Localization\bin\Release\net11.0\Tlumach.Extensions.Localization.dll" target="lib\net11.0" />
+        <file src="src\Tlumach.Extensions.Localization\bin\Release\net11.0\Tlumach.Extensions.Localization.xml" target="lib\net11.0" />
     </files>
 </package>

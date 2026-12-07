@@ -11,11 +11,11 @@
 
     The cases cover:
     - every package, referenced alone, so that the generator must reach the project through the package;
-    - the generator with the .NET 8, .NET 9, and .NET 10 SDKs, with the compiler that runs on .NET Framework (a project in the old format built by the MSBuild
+    - the generator with the .NET 8, .NET 9, .NET 10, and .NET 11 SDKs, with the compiler that runs on .NET Framework (a project in the old format built by the MSBuild
       of Visual Studio), and with C# 7.3 (the default language version of .NET Framework and .NET Standard 2.0); the warnings that a generator did not load
       (CS9057, CS8784, CS8785) are errors;
     - a .NET 9 application that references version 9 of Microsoft.Extensions.* (no package downgrade);
-    - Avalonia 12 and the plain net10.0 target of the MAUI package;
+    - Avalonia 12 and the plain net10.0 and net11.0 targets of the MAUI package;
     - the upgrade from version 1.12.0: an application that used an integration assembly from the single package fails to compile with the core package of
       this version alone and compiles with the integration package added.
 
@@ -79,6 +79,7 @@ public sealed class CapturingLogger : Microsoft.Extensions.Logging.ILogger
 # project in the old format, built by the MSBuild of Visual Studio and run). Expect: an error code that the build must report instead of succeeding.
 $Cases = @(
     @{ Name = 'Core.Net10'; Packages = @('AlliedBits.Tlumach'); Tfm = 'net10.0'; Type = 'Tlumach.TranslationManager' }
+    @{ Name = 'Core.Net11'; Packages = @('AlliedBits.Tlumach'); Tfm = 'net11.0'; Type = 'Tlumach.TranslationManager'; SdkVersion = '11.0' }
     @{ Name = 'Core.Net9'; Packages = @('AlliedBits.Tlumach'); Tfm = 'net9.0'; Type = 'Tlumach.TranslationManager' }
     @{ Name = 'Core.NetStandard20.CSharp73'; Packages = @('AlliedBits.Tlumach'); Tfm = 'netstandard2.0'; Kind = 'Library'; Type = 'Tlumach.TranslationManager' }
     @{ Name = 'Core.Sdk8'; Packages = @('AlliedBits.Tlumach'); Tfm = 'net8.0'; Type = 'Tlumach.TranslationManager'; SdkVersion = '8.0' }
@@ -105,6 +106,7 @@ $Cases = @(
     @{ Name = 'Avalonia12'; Packages = @('AlliedBits.Tlumach.Avalonia', 'Avalonia@12.*'); Tfm = 'net10.0'; Type = 'Tlumach.Avalonia.TranslationUnit'; Code = 'System.Console.WriteLine("Binding: " + new Tlumach.Avalonia.Translate(new Tlumach.Avalonia.TranslationUnit(Consumer.Tr.Strings.TranslationManager, Consumer.Tr.Strings.Configuration, "Hello", false)).ProvideValue(null).GetType().Name);' }
     @{ Name = 'WinUI.Plain'; Packages = @('AlliedBits.Tlumach.WinUI'); Tfm = 'net10.0'; Type = 'Tlumach.WinUI.TranslationUnit' }
     @{ Name = 'MAUI.Plain'; Packages = @('AlliedBits.Tlumach.MAUI'); Tfm = 'net10.0'; Kind = 'Restore' }
+    @{ Name = 'MAUI.Plain.Net11'; Packages = @('AlliedBits.Tlumach.MAUI'); Tfm = 'net11.0'; Kind = 'Restore'; SdkVersion = '11.0' }
     @{ Name = 'WPF'; Packages = @('AlliedBits.Tlumach.WPF'); Tfm = 'net10.0-windows'; Type = 'Tlumach.WPF.TranslateExtension'; Properties = '<UseWPF>true</UseWPF>'; WindowsOnly = $true }
     @{ Name = 'WinForms.Net472'; Packages = @('AlliedBits.Tlumach.WinForms'); Tfm = 'net472'; Type = 'Tlumach.WinForms.TranslationProvider'; Properties = '<UseWindowsForms>true</UseWindowsForms>'; WindowsOnly = $true }
     @{ Name = 'WinForms.Net10'; Packages = @('AlliedBits.Tlumach.WinForms'); Tfm = 'net10.0-windows'; Type = 'Tlumach.WinForms.TranslationProvider'; Properties = '<UseWindowsForms>true</UseWindowsForms>'; WindowsOnly = $true }

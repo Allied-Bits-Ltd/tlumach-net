@@ -27,6 +27,10 @@
                 <dependency id="AlliedBits.Tlumach" version="[$version$]" exclude="Build" />
                 <dependency id="Fluid.Core" version="[2.40.0, 3.0.0)" exclude="Build,Analyzers" />
             </group>
+            <group targetFramework="net11.0">
+                <dependency id="AlliedBits.Tlumach" version="[$version$]" exclude="Build" />
+                <dependency id="Fluid.Core" version="[2.40.0, 3.0.0)" exclude="Build,Analyzers" />
+            </group>
         </dependencies>
     </metadata>
     <files>
@@ -40,5 +44,9 @@
         <!-- .NET 10.0 -->
         <file src="src\Tlumach.Fluid\bin\Release\net10.0\Tlumach.Fluid.dll" target="lib\net10.0" />
         <file src="src\Tlumach.Fluid\bin\Release\net10.0\Tlumach.Fluid.xml" target="lib\net10.0" />
+
+        <!-- .NET 11.0 -->
+        <file src="src\Tlumach.Fluid\bin\Release\net11.0\Tlumach.Fluid.dll" target="lib\net11.0" />
+        <file src="src\Tlumach.Fluid\bin\Release\net11.0\Tlumach.Fluid.xml" target="lib\net11.0" />
     </files>
 </package>

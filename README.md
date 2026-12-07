@@ -72,13 +72,14 @@ Up to version 1.12, the `AlliedBits.Tlumach` package contained all integrations.
 
 The core package (`AlliedBits.Tlumach`) supports:
 
+* .NET 11.0 (a dedicated set of assemblies is provided)
 * .NET 10.0 (a dedicated set of assemblies is provided)
 * .NET 9.0 (a dedicated set of assemblies is provided)
 * Anything that loads .NET Standard 2.0 assemblies
 
 ...on any operating system capable of running .NET 9+ or loading .NET Standard 2.0 assemblies.
 
-The integration packages target .NET 9.0 and .NET 10.0 (with platform-specific assemblies where the framework requires them); the Windows Forms package also supports .NET Framework 4.7.2, and the Writers package also .NET Standard 2.0.
+The integration packages target .NET 9.0, .NET 10.0, and .NET 11.0 (with platform-specific assemblies where the framework requires them); the Windows Forms package also supports .NET Framework 4.7.2, and the Writers package also .NET Standard 2.0.
 
 ## Documentation
 

@@ -6,7 +6,7 @@ Tlumach provides translations to [Scriban](https://github.com/scriban/scriban) t
 translation and the values of its placeholders, and gets the text in the language of the render. Renders in different languages can run at the same time. This article sets the integration up step
 by step, using the sample `samples/Tlumach.Sample.Scriban` as the example. The details are in [Template Engines](template-engines.md), which also covers Fluid and Handlebars.Net.
 
-The integration is in the `Tlumach.Scriban` assembly (.NET 9 and .NET 10), namespace `Tlumach.Scriban`, which is shipped as the separate package `AlliedBits.Tlumach.Scriban`. The package requires
+The integration is in the `Tlumach.Scriban` assembly (.NET 9, .NET 10, and .NET 11), namespace `Tlumach.Scriban`, which is shipped as the separate package `AlliedBits.Tlumach.Scriban`. The package requires
 Scriban 7.2.2 or later within 7.x and brings `Scriban` and the core `AlliedBits.Tlumach` package with it.
 
 ### 1. Add Tlumach to your project

@@ -17,7 +17,7 @@ src/
   Tlumach/                      # Core library (TranslationManager, public API, Templating/TemplateTranslator for template engines, Validation/TranslationValidator for the validation of translations)
   Tlumach.Base/                 # Parsers, TranslationEntry, TranslationConfiguration
   Tlumach.Generator/            # Roslyn incremental code generator; also compiles Tlumach/Validation (namespace Tlumach.Generator.Validation) and reports its findings as TLUMACHVALxxx warnings
-  Tlumach.DataAnnotations/      # Localized validation attributes (TlumachRequiredAttribute etc.); part of the core package, net9.0/net10.0 only
+  Tlumach.DataAnnotations/      # Localized validation attributes (TlumachRequiredAttribute etc.); part of the core package, net9.0/net10.0/net11.0 only
   Tlumach.Writers/              # Translation file writers (JSON, ARB, INI, TOML, CSV, TSV, ResX, XLIFF, String Catalog); separate package
   Tlumach.Extensions.Localization/  # Microsoft.Extensions.Localization adapter
   Tlumach.WPF/                  # WPF-specific integration
@@ -55,7 +55,7 @@ tests/
   Tlumach.SyncfusionTests/      # bUnit tests of Tlumach.Syncfusion.Blazor with a real SfGrid (run in CI)
   Tlumach.WinFormsTests/        # Windows-only tests of Tlumach.WinForms (run in the Windows CI job)
   Tlumach.WpfTests/             # Windows-only tests of Tlumach.WPF: bindings of TranslateExtension, lifetime of elements and subscriptions (run in the Windows CI job)
-  Tlumach.MauiTests/            # Tests of Tlumach.MAUI on the plain net9.0/net10.0 targets with a test dispatcher: bindings of Translate, lifetime (run in the Windows CI job)
+  Tlumach.MauiTests/            # Tests of Tlumach.MAUI on the plain net10.0/net11.0 targets with a test dispatcher: bindings of Translate, lifetime (run in the Windows CI job)
   Shared/Xaml/                  # Translations, view model, and event counters linked into the WPF and MAUI tests
   Tlumach.WriterTests/          # Tests of Tlumach.Writers (run in CI)
   Tlumach.ExtensionTests/       # Tests of the VS Code runner (command line, JSON report, project evaluation with dotnet msbuild) (run in CI)
@@ -79,7 +79,7 @@ dotnet build src/Tlumach.sln
 dotnet build src/Tlumach.Main.sln -c Release
 ```
 
-`global.json` pins the .NET 10 SDK (any 10.0.x feature band): the .NET 11 SDK refuses the out-of-support .NET 9 MAUI workloads (NETSDK1202) that `Tlumach.MAUI` targets.
+`global.json` pins the .NET 11 SDK (any 11.0.x feature band), which builds the net11.0 targets. `Tlumach.MAUI` targets .NET 10 and .NET 11 only, because the .NET 11 SDK refuses the out-of-support .NET 9 MAUI workloads (NETSDK1202).
 
 Build configurations: `Debug` and `Release`.
 The `Release` configuration enables deterministic output (`ContinuousIntegrationBuild=true`) and embeds source files.
@@ -154,7 +154,7 @@ Test files are in `tests/Tlumach.Tests/`. Each file format has its own `*ParserT
 GitHub Actions workflow: `.github/workflows/build-test.yml`
 
 - Trigger: push/PR to `main` or `release/*`
-- Job `build_and_test` (`ubuntu-latest`, .NET 9.0.x and 10.0.x): build `Tlumach.Main.sln`, run the main, generator, writer, Blazor, MVC, Razor Pages, FluentValidation, template engine, MudBlazor, and Syncfusion tests (the test projects target net9.0 and net10.0), the Syncfusion tests again with Syncfusion 29.1.33 and with the latest version (`-p:SyncfusionGridVersion=...`), build the Avalonia and WinUI integrations and the web, FluentValidation, template engine, MudBlazor, and Syncfusion samples, run the extension tests (`Tlumach.ExtensionTests`) and the TypeScript tests of the VS Code extension (Node.js 22)
+- Job `build_and_test` (`ubuntu-latest`, .NET 9.0.x, 10.0.x, and 11.0.x): build `Tlumach.Main.sln`, run the main, generator, writer, Blazor, MVC, Razor Pages, FluentValidation, template engine, MudBlazor, and Syncfusion tests (the test projects target net9.0, net10.0, and net11.0), the Syncfusion tests again with Syncfusion 29.1.33 and with the latest version (`-p:SyncfusionGridVersion=...`), build the Avalonia and WinUI integrations and the web, FluentValidation, template engine, MudBlazor, and Syncfusion samples, run the extension tests (`Tlumach.ExtensionTests`) and the TypeScript tests of the VS Code extension (Node.js 22)
 - Job `packages` (`windows-latest`, .NET 8, 9, and 10 SDKs, `maui` workload): build `Tlumach.sln` in Release, run the WinForms, WPF, and MAUI tests, pack every nuspec, run `tools/Validate-Packages.ps1` and `tools/Test-Packages.ps1` (installs the packages into new consumer projects: every package alone, the generator with the .NET 8/9/10 SDKs, an old-format .NET Framework project, C# 7.3, the upgrade from 1.12.0), and upload the packages
 
 ---

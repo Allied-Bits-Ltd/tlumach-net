@@ -2,7 +2,7 @@
 
     <!-- Not marked IsAotCompatible: Handlebars.Net compiles templates with expression trees and reads models through reflection. -->
     <PropertyGroup>
-        <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
+        <TargetFrameworks>net9.0;net10.0;net11.0</TargetFrameworks>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>

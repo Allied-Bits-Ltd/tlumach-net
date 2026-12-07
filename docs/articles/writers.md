@@ -8,7 +8,7 @@ Tlumach provides writers for all [supported file formats](files-formats.md): JSO
 
 ## Adding Writers to Your Project
 
-The writers are in the `Tlumach.Writers` assembly (.NET Standard 2.0, .NET 9, and .NET 10), namespace `Tlumach.Writers`, which is shipped as the separate package `AlliedBits.Tlumach.Writers`. The package brings the core
+The writers are in the `Tlumach.Writers` assembly (.NET Standard 2.0, .NET 9, .NET 10, and .NET 11), namespace `Tlumach.Writers`, which is shipped as the separate package `AlliedBits.Tlumach.Writers`. The package brings the core
 `AlliedBits.Tlumach` package with it.
 
 Add a package reference to "AlliedBits.Tlumach.Writers" to your project:

@@ -2,6 +2,7 @@ AlliedBits.Tlumach.Writers is a supplementary package for [Tlumach.NET](https://
 
 ## Supported platforms and frameworks
 
+* .NET 11.0 (a dedicated set of assemblies is provided)
 * .NET 10.0 (a dedicated set of assemblies is provided)
 * .NET 9.0 (a dedicated set of assemblies is provided)
 * Anything that loads .NET Standard 2.0 assemblies
