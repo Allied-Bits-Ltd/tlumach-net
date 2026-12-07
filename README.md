@@ -95,3 +95,10 @@ If you need help with issues or want to report a bug, [please open an issue](htt
 ## Getting started
 
 There are several ways to use Tlumach depending on what type of application you have. The included samples cover the use with XAML-based frameworks (most common scenario for desktop and mobile development), and they also show how a text and its translations can be accessed from code (useful in web applications and servers). For a formal guidance on getting started, please check the [Getting Started section](https://alliedbits.com/tlumach/articles/index.html#GettingStarted) of the documentation.
+
+## Tlumach is Used
+
+Tlumach is known to be used in the following applications:
+
+* [ABCalc](https://alliedbits.com/abcalc/) - an advanced programmable calculator
+* [NStamp](https://nstamp.com/) - the service for secure digital timestamping and irrefutable proof of existence
