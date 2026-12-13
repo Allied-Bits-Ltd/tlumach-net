@@ -102,3 +102,4 @@ Tlumach is known to be used in the following applications:
 
 * [ABCalc](https://alliedbits.com/abcalc/) - an advanced programmable calculator
 * [NStamp](https://nstamp.com/) - the service for secure digital timestamping and irrefutable proof of existence
+* [KeysGateway](https://github.com/Allied-Bits-Ltd/KeysGateway) - a key-management gateway
