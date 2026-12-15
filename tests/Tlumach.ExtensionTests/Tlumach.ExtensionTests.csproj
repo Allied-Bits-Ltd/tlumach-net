@@ -20,7 +20,7 @@
   <!-- The runner targets net8.0 and so uses the netstandard2.0 build of Tlumach.Base, which brings System.Text.Json 10 as a package;
        the published runner carries that assembly, and so must the tests on .NET 9, whose framework has an older one -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
-    <PackageReference Include="System.Text.Json" Version="11.0.0" />
+    <PackageReference Include="System.Text.Json" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup>
