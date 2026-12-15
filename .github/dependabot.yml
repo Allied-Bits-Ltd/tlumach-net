@@ -1,0 +1,103 @@
+# Dependency updates. Version updates wait two weeks after a release (cooldown), so a broken or withdrawn release is
+# usually caught before it reaches a pull request; security updates are not delayed.
+version: 2
+updates:
+  # The shipped libraries and the IDE extensions. Many of their package references are the MINIMUM versions that the
+  # packages promise to their consumers (one per target framework, mirrored in the *.nuspec files and in
+  # tools/Validate-Packages.ps1), or the oldest compiler that the generator must load in (Microsoft.CodeAnalysis.CSharp 4.8.0),
+  # or the oldest Visual Studio that the extension supports. Raising them is a decision of the maintainer, so
+  # they are excluded from version updates here (the update must then be done by hand, together with the nuspec and the validation script).
+  - package-ecosystem: nuget
+    directories:
+      - /src/*
+      - /src/Extension.VSCode/runner
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 10
+    ignore:
+      - dependency-name: Microsoft.CodeAnalysis.CSharp
+      - dependency-name: System.Memory
+      - dependency-name: System.Text.Json
+      - dependency-name: Microsoft.AspNetCore.Components.Web
+      - dependency-name: Microsoft.Extensions.DependencyInjection.Abstractions
+      - dependency-name: Microsoft.Extensions.Localization.Abstractions
+      - dependency-name: Microsoft.Maui.Controls
+      - dependency-name: Avalonia
+      - dependency-name: FluentValidation
+      - dependency-name: Fluid.Core
+      - dependency-name: Handlebars.Net
+      - dependency-name: Scriban
+      - dependency-name: MudBlazor
+      - dependency-name: Syncfusion.Blazor.Core
+      - dependency-name: Microsoft.VisualStudio.*
+      - dependency-name: Microsoft.VSSDK.*
+    groups:
+      analyzers:
+        patterns:
+          - "Microsoft.CodeAnalysis.*"
+          - "Roslynator.*"
+          - "SonarAnalyzer.*"
+          - "StyleCop.*"
+          - "Meziantou.*"
+      windows-sdk:
+        patterns:
+          - "Microsoft.WindowsAppSDK*"
+          - "Microsoft.Windows.*"
+
+  # Tests, samples, and tools: nothing here is shipped, so everything may follow the latest versions.
+  - package-ecosystem: nuget
+    directories:
+      - /
+      - /tests/*
+      - /samples/*
+      - /tools/*
+      - /docs
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 10
+    groups:
+      microsoft:
+        patterns: ["Microsoft.*", "System.*"]
+        exclude-patterns: ["Microsoft.CodeAnalysis.*", "Microsoft.Windows.*", "Microsoft.WindowsAppSDK*"]
+      analyzers:
+        patterns:
+          - "Microsoft.CodeAnalysis.*"
+          - "Roslynator.*"
+          - "SonarAnalyzer.*"
+          - "StyleCop.*"
+          - "Meziantou.*"
+      windows-sdk:
+        patterns:
+          - "Microsoft.WindowsAppSDK*"
+          - "Microsoft.Windows.*"
+      test-tools:
+        patterns: ["xunit*", "coverlet*", "bunit*"]
+      syncfusion:
+        patterns: ["Syncfusion.*"]
+      avalonia:
+        patterns: ["Avalonia*"]
+
+  # The VS Code extension (TypeScript). The @types/vscode version must not be newer than engines.vscode in package.json,
+  # and VS Code 1.95 runs on Node.js 20, so neither is raised automatically.
+  - package-ecosystem: npm
+    directory: /src/Extension.VSCode
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "@types/vscode"
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
