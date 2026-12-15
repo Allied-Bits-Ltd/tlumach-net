@@ -16,7 +16,7 @@
   <ItemGroup>
     <PackageReference Include="bunit" Version="2.11.3" />
     <PackageReference Include="coverlet.collector" Version="6.0.*" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.1" />
     <!-- The latest 35.x; the library itself is compiled against the lowest version of its range, 29.1.33. Building and testing need no license key. -->
     <PackageReference Include="Syncfusion.Blazor.Grid" Version="$(SyncfusionGridVersion)" />
     <PackageReference Include="xunit" Version="2.9.*" />
