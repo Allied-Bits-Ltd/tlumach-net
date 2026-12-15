@@ -24,7 +24,7 @@ jobs:
           fetch-depth: 0
           
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           # The test projects target .NET 9, .NET 10, and .NET 11
           dotnet-version: |
@@ -137,7 +137,7 @@ jobs:
           fetch-depth: 0
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           # .NET 8 and .NET 9 SDKs: the package tests check that the generator runs with them
           dotnet-version: |
