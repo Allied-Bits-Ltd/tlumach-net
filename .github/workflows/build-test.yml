@@ -122,6 +122,8 @@ jobs:
         run: |
           npm ci
           npm test
+          # The compilation as vscode:prepublish does it (copies the templates, then runs tsc), so that a new TypeScript version is checked on the real build too
+          npm run compile
 
   # Builds everything that the packages contain, as build-tlumach-net.cmd does, packs and validates the packages, and installs them into consumer projects
   packages:
