@@ -19,12 +19,12 @@ jobs:
 
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           # The test projects target .NET 9, .NET 10, and .NET 11
           dotnet-version: |
@@ -113,7 +113,7 @@ jobs:
         run: dotnet test tests/Tlumach.ExtensionTests/Tlumach.ExtensionTests.csproj -c Release
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 22
 
@@ -122,6 +122,8 @@ jobs:
         run: |
           npm ci
           npm test
+          # The compilation as vscode:prepublish does it (copies the templates, then runs tsc), so that a new TypeScript version is checked on the real build too
+          npm run compile
 
   # Builds everything that the packages contain, as build-tlumach-net.cmd does, packs and validates the packages, and installs them into consumer projects
   packages:
@@ -132,12 +134,12 @@ jobs:
 
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
         with:
           # .NET 8 and .NET 9 SDKs: the package tests check that the generator runs with them
           dotnet-version: |
@@ -163,7 +165,7 @@ jobs:
         run: dotnet test tests/Tlumach.MauiTests.sln -c Release
 
       - name: Setup NuGet
-        uses: NuGet/setup-nuget@v2
+        uses: NuGet/setup-nuget@v4
 
       - name: Create the packages
         shell: pwsh
@@ -186,14 +188,14 @@ jobs:
 
       - name: Upload the packages
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: packages
           path: packages/*.nupkg
 
       - name: Upload the logs of the package tests
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: package-tests
           path: package-tests/*.log
