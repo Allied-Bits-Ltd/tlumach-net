@@ -186,14 +186,14 @@ jobs:
 
       - name: Upload the packages
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: packages
           path: packages/*.nupkg
 
       - name: Upload the logs of the package tests
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: package-tests
           path: package-tests/*.log
