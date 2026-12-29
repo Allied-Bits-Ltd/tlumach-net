@@ -30,9 +30,9 @@
 
     <ItemGroup>
         <!-- For Host / DI -->
-        <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.*" />
+        <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.*" />
         <!-- For IStringLocalizer abstractions -->
-        <PackageReference Include="Microsoft.Extensions.Localization" Version="10.*" />
+        <PackageReference Include="Microsoft.Extensions.Localization" Version="11.*" />
     </ItemGroup>
 
 </Project>
