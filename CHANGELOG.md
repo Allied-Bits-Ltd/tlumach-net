@@ -4,6 +4,12 @@ This document provides information about the changes and new features in Tlumach
 
 
 ---
+Version: 2.2.2  
+Date: unreleased
+
+- [IMPORTANT] Security update: `System.Text.Json` is updated to version 10.0.16, because versions 10.0.0 to 10.0.15 are affected by the denial-of-service vulnerabilities CVE-2026-136570 and CVE-2026-128145. Tlumach Generator ships the new version, and the .NET Standard 2.0 assemblies of `AlliedBits.Tlumach` and `AlliedBits.Tlumach.Writers`, which applications for .NET Framework and .NET 8 use, now require version 10.0.16 or later (10.0.0 before). The assemblies for .NET 9, .NET 10, and .NET 11 use `System.Text.Json` of the .NET runtime, so update the runtime to get the fix there.
+
+---
 Version: 2.2.1  
 Date: December 8, 2026
 
