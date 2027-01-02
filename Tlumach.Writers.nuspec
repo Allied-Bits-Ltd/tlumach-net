@@ -21,7 +21,7 @@
             <!-- The dependency on AlliedBits.Tlumach does not exclude analyzers, so that the generator reaches the projects that reference only this package -->
             <group targetFramework=".NETStandard2.0">
                 <dependency id="System.Memory" version="4.6.3"  exclude="Build,Analyzers" />
-                <dependency id="System.Text.Json" version="10.0.0" exclude="Build,Analyzers" />
+                <dependency id="System.Text.Json" version="10.0.16" exclude="Build,Analyzers" />
                 <dependency id="AlliedBits.Tlumach" version="[$version$]" exclude="Build" />
             </group>
             <group targetFramework="net9.0">
